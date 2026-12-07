@@ -1,0 +1,20 @@
+[
+  {
+    "finding_id": "total-240",
+    "type": "total_mismatch",
+    "severity": "high",
+    "confidence": 0.95,
+    "summary": "Сумма позиций составляет 236 000 руб., в итоге документа указано 240 000 руб.",
+    "manual_review": false,
+    "recommendation": "Пересчитать итог по строкам калькуляции.",
+    "expected": "236000",
+    "actual": "240000",
+    "evidence": [
+      {
+        "document_id": "calculation",
+        "page": 1,
+        "quote": "Итого 240 000 руб."
+      }
+    ]
+  }
+]

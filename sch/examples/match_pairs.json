@@ -1,0 +1,100 @@
+[
+  {
+    "case_id": "same-work",
+    "expect_relation": "same_work",
+    "left": {
+      "item_id": "spec-maps",
+      "document_id": "specification",
+      "page": 2,
+      "quote": "Разработать карту коммуникаций с подписчиком",
+      "task_number": "3.2",
+      "title": "Разработать карту коммуникаций с подписчиком",
+      "category": null,
+      "deadline": null,
+      "labor_hours": null,
+      "hourly_rate": null,
+      "cost": null,
+      "result_requirements": null,
+      "completed_work": null,
+      "is_total": false,
+      "confidence": 0.9
+    },
+    "right": {
+      "item_id": "report-maps",
+      "document_id": "report",
+      "page": 4,
+      "quote": "Подготовлена схема общения с подписной базой",
+      "task_number": "3.2",
+      "title": "Подготовлена схема общения с подписной базой",
+      "category": null,
+      "deadline": null,
+      "labor_hours": null,
+      "hourly_rate": null,
+      "cost": null,
+      "result_requirements": null,
+      "completed_work": null,
+      "is_total": false,
+      "confidence": 0.9
+    }
+  },
+  {
+    "case_id": "different-meaning",
+    "expect_relation": "uncertain",
+    "left": {
+      "item_id": "spec-support",
+      "document_id": "specification",
+      "page": 3,
+      "quote": "Техническая поддержка личного кабинета",
+      "task_number": "4.1",
+      "title": "Техническая поддержка личного кабинета",
+      "category": null,
+      "deadline": null,
+      "labor_hours": null,
+      "hourly_rate": null,
+      "cost": null,
+      "result_requirements": null,
+      "completed_work": null,
+      "is_total": false,
+      "confidence": 0.9
+    },
+    "right": {
+      "item_id": "report-consult",
+      "document_id": "report",
+      "page": 6,
+      "quote": "Консультация экспортеров по личному кабинету на выставке",
+      "task_number": "7.2",
+      "title": "Консультация экспортеров по личному кабинету на выставке",
+      "category": null,
+      "deadline": null,
+      "labor_hours": null,
+      "hourly_rate": null,
+      "cost": null,
+      "result_requirements": null,
+      "completed_work": null,
+      "is_total": false,
+      "confidence": 0.9
+    }
+  },
+  {
+    "case_id": "missing-in-report",
+    "expect_relation": "missing_in_report",
+    "left": {
+      "item_id": "spec-only",
+      "document_id": "specification",
+      "page": 5,
+      "quote": "Передать заказчику исходные макеты рассылки",
+      "task_number": "5.4",
+      "title": "Передать заказчику исходные макеты рассылки",
+      "category": null,
+      "deadline": null,
+      "labor_hours": null,
+      "hourly_rate": null,
+      "cost": null,
+      "result_requirements": "Исходные макеты рассылки",
+      "completed_work": null,
+      "is_total": false,
+      "confidence": 0.9
+    },
+    "right": null
+  }
+]

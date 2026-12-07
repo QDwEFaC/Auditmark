@@ -1,0 +1,15 @@
+[project]
+name = "auditmark"
+version = "0.1.0"
+description = "Локальный аудитор отчетности: сверяет отчет с техническим заданием и показывает фрагмент под каждым замечанием."
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

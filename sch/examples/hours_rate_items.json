@@ -1,0 +1,36 @@
+[
+  {
+    "item_id": "calc-12h",
+    "document_id": "calculation",
+    "page": 1,
+    "quote": "12 часов, ставка 2 000 руб., стоимость 30 000 руб.",
+    "task_number": "1",
+    "title": "Подготовка материалов",
+    "category": null,
+    "deadline": null,
+    "labor_hours": 12,
+    "hourly_rate": 2000,
+    "cost": 30000,
+    "result_requirements": null,
+    "completed_work": null,
+    "is_total": false,
+    "confidence": 0.95
+  },
+  {
+    "item_id": "calc-5h",
+    "document_id": "calculation",
+    "page": 1,
+    "quote": "5 часов, ставка 2 000 руб., стоимость 15 000 руб.",
+    "task_number": "2",
+    "title": "Сопровождение",
+    "category": null,
+    "deadline": null,
+    "labor_hours": 5,
+    "hourly_rate": 2000,
+    "cost": 15000,
+    "result_requirements": null,
+    "completed_work": null,
+    "is_total": false,
+    "confidence": 0.95
+  }
+]

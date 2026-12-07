@@ -1,0 +1,53 @@
+[
+  {
+    "item_id": "line-a",
+    "document_id": "calculation",
+    "page": 1,
+    "quote": "Позиция A, 100 000 руб.",
+    "task_number": "A",
+    "title": "Позиция A",
+    "category": null,
+    "deadline": null,
+    "labor_hours": null,
+    "hourly_rate": null,
+    "cost": 100000,
+    "result_requirements": null,
+    "completed_work": null,
+    "is_total": false,
+    "confidence": 0.95
+  },
+  {
+    "item_id": "line-b",
+    "document_id": "calculation",
+    "page": 1,
+    "quote": "Позиция B, 136 000 руб.",
+    "task_number": "B",
+    "title": "Позиция B",
+    "category": null,
+    "deadline": null,
+    "labor_hours": null,
+    "hourly_rate": null,
+    "cost": 136000,
+    "result_requirements": null,
+    "completed_work": null,
+    "is_total": false,
+    "confidence": 0.95
+  },
+  {
+    "item_id": "total",
+    "document_id": "calculation",
+    "page": 1,
+    "quote": "Итого 240 000 руб.",
+    "task_number": null,
+    "title": "Итого",
+    "category": null,
+    "deadline": null,
+    "labor_hours": null,
+    "hourly_rate": null,
+    "cost": 240000,
+    "result_requirements": null,
+    "completed_work": null,
+    "is_total": true,
+    "confidence": 0.95
+  }
+]

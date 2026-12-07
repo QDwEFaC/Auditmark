@@ -1,0 +1,187 @@
+"""Сборка слоев. Единственное место, которому можно вызывать остальные модули.
+
+Пункт ТЗ: "Миссия", требования воспроизводимого запуска и "Ограничение по развертыванию".
+Локальный прогон без обязательной отправки документов наружу. Смысл проверок задают соседние модули.
+Владелец: тимлид.
+
+Недостающий этап в прогоне примеров помечается как stub и не роняет остальные.
+Запуск из корня проекта: PYTHONPATH=src uv run python -m pipeline
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from calc import check
+from contracts import (
+    Alignment,
+    FieldMismatch,
+    Finding,
+    FindingType,
+    Relation,
+    RunResult,
+    Severity,
+    WorkItem,
+)
+from eval import compare
+from extract import extract
+from ingest import ingest
+from match import match
+from report import write_csv, write_html, write_json
+from vision import check_images
+
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLES = ROOT / "sch" / "examples"
+
+
+def _call(name: str, fn, *args):
+    try:
+        return fn(*args), "ok"
+    except NotImplementedError:
+        return None, "stub"
+
+
+def run_examples() -> dict:
+    hours = json.loads((EXAMPLES / "hours_rate_items.json").read_text(encoding="utf-8"))
+    total = json.loads((EXAMPLES / "total_items.json").read_text(encoding="utf-8"))
+    expected_hours = json.loads(
+        (EXAMPLES / "hours_rate_findings.json").read_text(encoding="utf-8")
+    )
+    findings, calc_state = _call("calc", check, hours + total, [])
+    summary = None
+    eval_state = "skipped"
+    if findings is not None:
+        summary, eval_state = _call("eval", compare, expected_hours, findings)
+    return {
+        "extract": _call("extract", extract, {"package_id": "brief", "documents": []})[1],
+        "match": _call("match", match, hours)[1],
+        "calc": calc_state,
+        "vision": _call("vision", check_images, {"package_id": "brief", "documents": []})[1],
+        "eval": eval_state,
+        "eval_summary": summary,
+    }
+
+
+def _evidence(items: list[WorkItem]) -> list[dict[str, str | int]]:
+    return [
+        {"document_id": item["document_id"], "page": item["page"], "quote": item["quote"]}
+        for item in items
+    ]
+
+
+def _finding(
+    finding_id: str,
+    kind: FindingType,
+    severity: Severity,
+    score: float,
+    summary: str,
+    manual: bool,
+    items: list[WorkItem],
+) -> Finding:
+    return {
+        "finding_id": finding_id,
+        "type": kind,
+        "severity": severity,
+        "confidence": score,
+        "summary": summary,
+        "manual_review": manual,
+        "recommendation": None,
+        "expected": None,
+        "actual": None,
+        "evidence": _evidence(items),
+    }
+
+
+def findings_from_alignments(
+    work_items: list[WorkItem], alignments: list[Alignment]
+) -> list[Finding]:
+    """Переводит Alignment в Finding типов ALIGNMENT_FINDING_TYPES.
+
+    same_work сам по себе ошибкой не является. Ошибками становятся только
+    field_mismatches этой пары и relation missing_in_report, extra_in_report, uncertain.
+    """
+    by_id = {item["item_id"]: item for item in work_items}
+    findings: list[Finding] = []
+    limits = json.loads((ROOT / "sch" / "thresholds.json").read_text(encoding="utf-8"))
+    same_min = float(limits["match_same_work_min_score"])
+    review_below = float(limits["manual_review_below"])
+    field_severity = {
+        FieldMismatch.ID: Severity.HIGH,
+        FieldMismatch.TITLE: Severity.HIGH,
+        FieldMismatch.DEADLINE: Severity.MEDIUM,
+        FieldMismatch.CATEGORY: Severity.MEDIUM,
+    }
+    for index, alignment in enumerate(alignments, start=1):
+        items = [by_id[item_id] for item_id in alignment["item_ids"] if item_id in by_id]
+        if not items:
+            continue
+        score = float(alignment["score"])
+        summary = alignment["note"] or items[0]["title"] or items[0]["quote"]
+        if alignment["relation"] == Relation.SAME_WORK:
+            for mismatch in alignment["field_mismatches"]:
+                mismatch_name = mismatch.value if isinstance(mismatch, FieldMismatch) else mismatch
+                mismatch_kind = FieldMismatch(mismatch_name)
+                findings.append(
+                    _finding(
+                        f"align-{index}-{mismatch_name}",
+                        FindingType(mismatch_name),
+                        Severity.LOW if score < review_below else field_severity[mismatch_kind],
+                        score,
+                        summary,
+                        score < same_min,
+                        items,
+                    )
+                )
+            continue
+        kind = {
+            Relation.MISSING_IN_REPORT: FindingType.MISSING_IN_REPORT,
+            Relation.EXTRA_IN_REPORT: FindingType.EXTRA_IN_REPORT,
+            Relation.UNCERTAIN: FindingType.SEMANTIC_MISMATCH,
+        }.get(alignment["relation"])
+        if kind is None:
+            continue
+        uncertain = alignment["relation"] == Relation.UNCERTAIN
+        findings.append(
+            _finding(
+                f"align-{index}",
+                kind,
+                Severity.LOW if uncertain or score < review_below else Severity.HIGH,
+                score,
+                summary,
+                uncertain or score < same_min,
+                items,
+            )
+        )
+    return findings
+
+
+def run(source_dir: Path, out_dir: Path | None = None) -> RunResult:
+    """Прогоняет комплект через все слои и, если задан каталог, пишет отчет."""
+    package = ingest(Path(source_dir))
+    work_items = extract(package)
+    alignments = match(work_items)
+    findings = list(check(work_items, alignments))
+    findings.extend(findings_from_alignments(work_items, alignments))
+    findings.extend(check_images(package))
+    if out_dir is not None:
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        json_path = out_dir / "findings.json"
+        write_json(findings, json_path)
+        write_csv(findings, out_dir / "findings.csv")
+        write_html(json_path, out_dir / "findings.html")
+    return {
+        "package": package,
+        "work_items": work_items,
+        "alignments": alignments,
+        "findings": findings,
+    }
+
+
+def main() -> None:
+    print(json.dumps(run_examples(), ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
