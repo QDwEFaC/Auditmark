@@ -209,6 +209,12 @@ class Evidence(TypedDict):
     quote: str
     """Дословный фрагмент. Не пересказ и не сгенерированное объяснение."""
 
+class ImageEvidence(TypedDict):
+    """Ссылка на изображение, извлечённое из файла комплекта."""
+
+    document_id: str
+    page: int
+    image_index: int
 
 class Alignment(TypedDict):
     """Связь работ, найденная match. Это еще не замечание.
@@ -268,7 +274,7 @@ class Finding(TypedDict):
     actual: str | None
     """Каким значение оказалось, строкой. None, если фактического значения нет."""
 
-    evidence: list[Evidence]
+    evidence: list[Evidence | ImageEvidence]
     """Цитаты и места в документах. В списке хотя бы одна цитата."""
 
 
