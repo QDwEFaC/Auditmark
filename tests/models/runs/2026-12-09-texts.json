@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-09",
+  "approach": "texts",
+  "model": null,
+  "command": "uv run python -m experiments.match texts",
+  "passed": 3,
+  "failed": 0,
+  "cases": [
+    {
+      "case_id": "same-work",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.8,
+      "text_score": 0.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "different-meaning",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.286,
+      "text_score": 0.286,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-in-report",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    }
+  ],
+  "alignments": [
+    {
+      "alignment_id": "texts-1",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-maps",
+        "report-maps"
+      ],
+      "score": 0.8,
+      "note": "Одинаковый номер. Различие названия может быть перефразом.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "texts-2",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-support",
+        "report-consult"
+      ],
+      "score": 0.286,
+      "note": "Номера разные, а в названиях есть общие слова.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "texts-3",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-only"
+      ],
+      "score": 0.95,
+      "note": "Номер есть во входном документе и отсутствует в отчете.",
+      "field_mismatches": []
+    }
+  ]
+}
