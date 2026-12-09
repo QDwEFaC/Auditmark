@@ -1,0 +1,30 @@
+{
+  "package_id": "dogovor-1-s-oshibkami",
+  "documents": [
+    {
+      "document_id": "dogovor",
+      "role": "other",
+      "path": "input/drive-download-20261130T084228Z-1-001/Договор 1/Договор 1.pdf"
+    },
+    {
+      "document_id": "report",
+      "role": "report",
+      "path": "input/drive-download-20261130T084228Z-1-001/Договор 1/С ошибками/Содержательный отчет ноябрь.pdf"
+    },
+    {
+      "document_id": "expense",
+      "role": "expense",
+      "path": "input/drive-download-20261130T084228Z-1-001/Договор 1/С ошибками/Финансовый отчет_CRM за ноябрь.pdf"
+    },
+    {
+      "document_id": "act",
+      "role": "evidence",
+      "path": "input/drive-download-20261130T084228Z-1-001/Договор 1/С ошибками/Акт_сдачи_приемки_ноябрь 2025.pdf"
+    },
+    {
+      "document_id": "invoice",
+      "role": "evidence",
+      "path": "input/drive-download-20261130T084228Z-1-001/Договор 1/С ошибками/Счет на оплату от 10 ноября 2025 г.pdf"
+    }
+  ]
+}

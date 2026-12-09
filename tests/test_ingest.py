@@ -8,7 +8,7 @@ import pytest
 from contracts import Manifest, Package
 from ingest import ingest
 
-from helpers import validate
+from helpers import ROOT, SCH, load_json, validate
 
 
 def test_ingest_reads_manifest_and_puts_text_on_pages(tmp_path: Path):
@@ -91,3 +91,22 @@ def test_ingest_missing_file_raises(tmp_path: Path):
 
     with pytest.raises(FileNotFoundError):
         ingest(source)
+
+
+def test_ingest_reads_dogovor1_errors_manifest():
+    manifest_path = SCH / "examples" / "dogovor1_errors_manifest.json"
+    manifest = load_json(manifest_path)
+    validate(manifest, Manifest)
+
+    package = ingest(ROOT, manifest_path)
+
+    validate(package, Package)
+    assert package["package_id"] == manifest["package_id"]
+    assert [item["document_id"] for item in package["documents"]] == [
+        item["document_id"] for item in manifest["documents"]
+    ]
+    for expected, document in zip(manifest["documents"], package["documents"], strict=True):
+        assert document["role"] == expected["role"]
+        assert Path(document["path"]) == (ROOT / expected["path"]).resolve()
+        assert Path(document["path"]).is_file()
+        assert document["pages"][0]["page"] == 1
