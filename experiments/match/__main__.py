@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import sys
 
-from experiments.match import texts
+from experiments.match import e5, texts
 from experiments.match.common import execute
 
 APPROACHES = {
     "texts": texts,
+    "e5": e5,
 }
 
 
