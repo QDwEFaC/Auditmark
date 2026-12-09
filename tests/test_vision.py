@@ -1,4 +1,5 @@
 """Одинаковые и почти одинаковые изображения дают image_duplicate, чужое изображение нет."""
+from PIL import Image
 
 from contracts import Finding
 from vision import check_images
@@ -44,3 +45,68 @@ def test_exact_and_near_duplicates(tmp_path):
     assert any({"red-a", "red-b"} <= group for group in duplicates)
     assert any({"red-a", "red-near"} <= group for group in duplicates)
     assert all("blue" not in group for group in duplicates)
+
+def test_finds_duplicate_and_near_duplicate_images_in_pdfs(tmp_path):
+    documents = []
+
+    for document_id, colors, change_pixel in [
+        ("report-a", [(30, 30, 200), (200, 30, 30)], False),
+        ("report-b", [(200, 30, 30)], False),
+        ("report-near", [(200, 30, 30)], True),
+        ("report-different", [(30, 200, 30)], False),
+    ]:
+        pages = [Image.new("RGB", (8, 8), color) for color in colors]
+        if change_pixel:
+            pages[0].putpixel((0, 0), (201, 30, 30))
+
+        pdf_path = tmp_path / f"{document_id}.pdf"
+        pages[0].save(pdf_path, format="PDF", save_all=True, append_images=pages[1:])
+        documents.append({
+            "document_id": document_id,
+            "role": "evidence",
+            "path": str(pdf_path),
+            "pages": [],
+        })
+    changed = Image.new("RGB", (8, 8), (200, 30, 30))
+    for x in range(4):
+        for y in range(4):
+            changed.putpixel((x, y), (230, 30, 30))
+
+    pdf_path = tmp_path / "report-visible-change.pdf"
+    changed.save(pdf_path, format="PDF")
+    documents.append({
+        "document_id": "report-visible-change",
+        "role": "evidence",
+        "path": str(pdf_path),
+        "pages": [],
+    })
+
+    findings = check_images({"package_id": "pdf-images", "documents": documents})
+
+    duplicate_groups = [
+        {item["document_id"] for item in finding["evidence"]}
+        for finding in findings
+        if finding["type"] == "image_duplicate"
+    ]
+    assert {"report-a", "report-b"} in duplicate_groups
+    assert {"report-a", "report-near"} in duplicate_groups
+    assert all("report-different" not in group for group in duplicate_groups)
+    assert all(
+        "report-visible-change" not in {
+            item["document_id"] for item in finding["evidence"]
+        }
+        for finding in findings
+        if finding["type"] == "image_duplicate"
+    )
+
+    exact_match = next(
+        finding for finding in findings
+        if {item["document_id"] for item in finding["evidence"]}
+        == {"report-a", "report-b"}
+    )
+    locations = {
+        item["document_id"]: (item["page"], item["image_index"])
+        for item in exact_match["evidence"]
+    }
+    assert locations == {"report-a": (2, 1), "report-b": (1, 1)}
+    validate(exact_match, Finding)
