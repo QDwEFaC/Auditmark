@@ -116,6 +116,20 @@ def check(
         if package is None:
             raise ValueError("Для calc_context нужен пакет документов")
         findings.extend(check_context(work_items, package, context, tolerance, confidence))
+    total_evidence = [
+        {"document_id": item["document_id"], "page": item["page"], "quote": item["quote"]}
+        for item in work_items if item["is_total"]
+    ]
+    covered_totals = [
+        evidence for finding in findings if finding["type"] == FindingType.TOTAL_MISMATCH
+        for evidence in finding["evidence"] if evidence in total_evidence
+    ]
+    # Ошибка итога заменяет его аномалию, но не аномалии строк, вошедших в сумму
+    findings = [
+        finding for finding in findings
+        if finding["type"] != FindingType.NUMERIC_ANOMALY
+        or finding["evidence"][0] not in covered_totals
+    ]
     for index, finding in enumerate(findings, start=1):
         finding["finding_id"] = f"calc-{index}"
     return findings

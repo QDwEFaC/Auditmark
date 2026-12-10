@@ -9,8 +9,72 @@
 Выход: list[Finding], и только тип image_duplicate из VISION_FINDING_TYPES.
 """
 
-from contracts import Finding, Package
+from itertools import combinations
+from pathlib import Path
+
+from PIL import Image, ImageChops
+from pypdf import PdfReader
+
+from contracts import Finding, FindingType, Package, Severity
+
+IMAGE_SUFFIXES = {".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
+
+
+def _images_from_document(document: dict):
+    path = Path(document["path"])
+
+    if path.suffix.lower() == ".pdf":
+        for page_number, page in enumerate(PdfReader(path).pages, start=1):
+            for image_index, image_file in enumerate(page.images, start=1):
+                yield (
+                    document["document_id"],
+                    page_number,
+                    image_index,
+                    image_file.image.convert("RGB"),
+                )
+    elif path.suffix.lower() in IMAGE_SUFFIXES:
+        with Image.open(path) as image:
+            yield (
+                document["document_id"],
+                1,
+                1,
+                image.convert("RGB"),
+            )
 
 
 def check_images(package: Package) -> list[Finding]:
-    raise NotImplementedError("vision")
+    images = [
+        image
+        for document in package["documents"]
+        for image in _images_from_document(document)
+    ]
+    findings = []
+
+    for finding_number, (first, second) in enumerate(combinations(images, 2), start=1):
+        first_image = first[3]
+        second_image = second[3]
+
+        if first_image.size != second_image.size:
+            continue
+
+        difference = ImageChops.difference(first_image, second_image)
+        if any(channel_max > 1 for _, channel_max in difference.getextrema()):
+            continue
+
+        findings.append({
+            "finding_id": f"image-duplicate-{finding_number}",
+            "type": FindingType.IMAGE_DUPLICATE,
+            "severity": Severity.LOW,
+            "confidence": 1.0,
+            "summary": "Найдены одинаковые или почти одинаковые изображения.",
+            "manual_review": True,
+            "recommendation": "Проверьте, не использовано ли подтверждение повторно.",
+            "expected": None,
+            "actual": None,
+            "evidence": [
+                {"document_id": item[0], "page": item[1], "image_index": item[2]}
+                for item in (first, second)
+            ],
+        })
+
+    return findings

@@ -313,3 +313,27 @@ def test_incomplete_title_does_not_create_an_extra_expense(tmp_path):
     items[1]["title"] = None
     context["expense_scopes"] = [{"expense_document_id": "expense", "calculation_item_ids": ["approved"]}]
     assert check(items, [], package, context) == []
+
+
+def test_total_mismatch_replaces_total_anomaly_only():
+    row = work(item_id="row", cost=-100, quote="Строка: -100")
+    total = work(item_id="total", is_total=True, cost=-10, quote="Итого: -10")
+    findings = check([row, total], [])
+    anomalies = [finding for finding in findings if finding["type"] == "numeric_anomaly"]
+    assert len(anomalies) == 1
+    assert anomalies[0]["evidence"][0]["quote"] == row["quote"]
+    assert money(findings, "total_mismatch", -100, -10)
+    assert len(findings) == 2
+    assert [finding["type"] for finding in check([total], [])] == ["numeric_anomaly"]
+
+
+def test_total_pair_mismatch_replaces_total_anomaly(tmp_path):
+    _, package, context = expense_case(tmp_path)
+    items = [
+        work(item_id="planned", is_total=True, cost=100, quote="Итого: 100"),
+        work(item_id="reported", document_id="expense", is_total=True, cost=-10, quote="Итого: -10"),
+    ]
+    context["total_pairs"] = [{"expected_item_id": "planned", "actual_item_id": "reported"}]
+    findings = check(items, [], package, context)
+    assert len(findings) == 1
+    assert money(findings, "total_mismatch", 100, -10)
