@@ -138,3 +138,58 @@ def test_negative_number_is_numeric_anomaly():
     kinds = {item["type"] for item in findings}
     assert "numeric_anomaly" in kinds
     assert "cost_not_hours_times_rate" not in kinds
+
+
+def test_money_tolerance_includes_boundary():
+    item = work(labor_hours=3, hourly_rate=0.1, cost=1.3)
+    assert check([item], []) == []
+
+
+def test_total_requires_all_row_costs():
+    rows = [work(item_id="known", cost=100), work(item_id="unknown")]
+    total = work(item_id="total", is_total=True, cost=200)
+    assert check([*rows, total], []) == []
+
+
+def test_documents_have_separate_totals_and_task_numbers():
+    items = [
+        work(item_id="a", document_id="first", task_number="1", cost=100),
+        work(item_id="a-total", document_id="first", is_total=True, cost=100),
+        work(item_id="b", document_id="second", task_number="1", cost=200),
+        work(item_id="b-total", document_id="second", is_total=True, cost=200),
+    ]
+    assert check(items, []) == []
+
+
+def test_zero_rate_and_priority_of_cost_mismatch():
+    item = work(hourly_rate=0, cost=100)
+    findings = check([item], [])
+    assert [finding["type"] for finding in findings] == ["numeric_anomaly"]
+
+    item["labor_hours"] = 2
+    findings = check([item], [])
+    assert [finding["type"] for finding in findings] == ["cost_not_hours_times_rate"]
+
+
+def test_labor_requires_same_work_and_deduplicates_pairs():
+    items = [
+        work(item_id="a", labor_hours=12),
+        work(item_id="b", document_id="report", labor_hours=8),
+    ]
+    alignment = {
+        "alignment_id": "pair",
+        "relation": "uncertain",
+        "item_ids": ["a", "b"],
+        "score": 0.9,
+        "note": "",
+        "field_mismatches": [],
+    }
+    assert check(items, []) == []
+    assert check(items, [alignment]) == []
+
+    alignment["relation"] = "same_work"
+    reversed_pair = dict(alignment, item_ids=["b", "a"])
+    findings = check(items, [alignment, reversed_pair])
+    assert len(findings) == 1
+    assert findings[0]["type"] == "labor_mismatch"
+    validate(findings[0], Finding)
