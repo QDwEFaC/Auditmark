@@ -32,7 +32,7 @@
 
 `match(work_items: list[WorkItem]) -> list[Alignment]`
 
-`check(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Finding]`
+`check(work_items, alignments, package=None, context=None) -> list[Finding]`. Необязательный `CalcContext` задает связи расходов и сопоставимые итоги. Подробности в `TECH_FLOW.md`.
 
 `check_images(package: Package) -> list[Finding]`
 

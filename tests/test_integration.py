@@ -126,3 +126,24 @@ def test_package_passes_every_layer(tmp_path):
     assert "30000" in html
     csv_text = (out / "findings.csv").read_text(encoding="utf-8")
     assert "cost_not_hours_times_rate" in csv_text
+
+
+def test_pipeline_passes_calc_context(tmp_path, monkeypatch):
+    import pipeline
+
+    package = {"package_id": "context", "documents": []}
+    context = {"expense_scopes": [], "expense_proofs": [], "total_pairs": []}
+    received = {}
+
+    def capture_check(items, alignments, package=None, context=None):
+        received.update(package=package, context=context)
+        return []
+
+    monkeypatch.setattr(pipeline, "ingest", lambda source: package)
+    monkeypatch.setattr(pipeline, "extract", lambda package: [])
+    monkeypatch.setattr(pipeline, "match", lambda items: [])
+    monkeypatch.setattr(pipeline, "check", capture_check)
+    monkeypatch.setattr(pipeline, "check_images", lambda package: [])
+
+    assert run(tmp_path, calc_context=context)["findings"] == []
+    assert received == {"package": package, "context": context}

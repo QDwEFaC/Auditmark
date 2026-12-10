@@ -11,7 +11,10 @@
 Боевой прогон собирает живой комплект и не пропускает тихо `NotImplementedError`.
 
 ```python
-def run(source_dir: Path, out_dir: Path | None = None) -> RunResult
+def run(
+    source_dir: Path, out_dir: Path | None = None,
+    calc_context: CalcContext | None = None,
+) -> RunResult
 ```
 
 Прогон примеров нужен, пока слои еще заглушки. Он читает JSON из `sch/examples/`, ловит `NotImplementedError` и помечает этап строкой `"stub"`. В список замечаний специалиста он ничего не пишет.
@@ -29,7 +32,7 @@ def run_examples() -> dict
 1. `ingest(source_dir: Path) -> Package`. Второй аргумент `run` в `ingest` не передает. Манифест всегда читается как `source_dir / "manifest.json"`. Прямой вызов `ingest(source_dir, manifest)` нужен тестам и точечной проверке: `manifest: Path | None`, `None` означает тот же файл в каталоге комплекта.
 2. `extract(package: Package) -> list[WorkItem]`.
 3. `match(work_items: list[WorkItem]) -> list[Alignment]`.
-4. `check(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Finding]`. Эти замечания идут в общий список первыми.
+4. `check(work_items, alignments, package=package, context=calc_context) -> list[Finding]`. Эти замечания идут в общий список первыми.
 5. `findings_from_alignments(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Finding]`. Функция живет в `src/pipeline` и переводит связи в замечания. Они дописываются вторыми.
 6. `check_images(package: Package) -> list[Finding]`. Они дописываются третьими.
 7. Если `out_dir` задан, каталог создается и в него пишутся три файла. `compare` в этом пути не вызывается.
@@ -73,7 +76,10 @@ def match(work_items: list[WorkItem]) -> list[Alignment]
 ## calc: работы и связи становятся Finding
 
 ```python
-def check(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Finding]
+def check(
+    work_items: list[WorkItem], alignments: list[Alignment],
+    package: Package | None = None, context: CalcContext | None = None,
+) -> list[Finding]
 ```
 
 Возвращать можно только типы из `CALC_FINDING_TYPES`:
@@ -90,6 +96,24 @@ def check(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Findi
 Деньги сравниваются с допуском `money_abs_tolerance`, сейчас 1.0 рубль. 12 часов по 2000 дают 24000. Стоимость 24000.5 внутри допуска, 24002 уже нет. Уверенность правила равна `rule_confidence`, сейчас 0.95. Денежная ошибка получает `Severity.HIGH`.
 
 Пороги читаются из `sch/thresholds.json`, а не зашиваются вторым смыслом в модуле. Числовые ожидания для примеров ТЗ лежат в `sch/examples/hours_rate_findings.json` и `sch/examples/total_findings.json`.
+
+### Дополнительные данные для calc
+
+Прежний вызов с двумя аргументами сохраняет арифметические проверки. Для расходов и сравнения итогов разных документов нужны `Package` и `CalcContext` из `src/contracts.py`. `WorkItem`, `Finding` и манифест не меняются.
+
+`CalcContext` задается вызывающим кодом после извлечения строк. Для прототипа допустима ручная подготовка по исходным документам. Комментарии проверяющего служат эталоном оценки, в контекст их не подают.
+
+- `expense_scopes`: документ расходов и полный список `calculation_item_ids`, разрешенных для этого договора и периода. Пустой список означает, что расходы не согласованы. Отсутствие записи означает, что сравнение пока невозможно. Строки калькуляции должны иметь роль `calculation`, расходы имеют роль `expense`.
+- `expense_proofs`: `expense_item_id` и список подтверждений `evidence` с документом, страницей и цитатой. Подтверждение может находиться внутри самого PDF расходов. Пустой список означает проверенное отсутствие подтверждений. Если записи нет, связь неизвестна и замечание не создается. Проверяется наличие файлов, содержание цитат повторно не распознается.
+- `total_pairs`: идентификаторы ожидаемого и фактического итога двух документов. Пары задаются только для одинакового периода, состава работ и смысла суммы. Плановые затраты и фактические расходы автоматически не приравниваются.
+
+Сначала названия расходов сравниваются без учета регистра, пунктуации и повторных пробелов. Если название не совпало, одинаковый номер дает `expense_name_mismatch`, отсутствие номера среди разрешенных строк дает `extra_expense`. Оба замечания требуют ручной проверки, поскольку перефраз может обозначать ту же услугу. Неизвестное название не считается лишним расходом.
+
+Один `document_id` должен описывать одну таблицу с одним смыслом стоимости. Несколько таблиц или плановые и фактические суммы одного PDF передаются как отдельные логические документы с тем же `path`. Иначе сумма всех строк PDF не имеет однозначного смысла. Принятая версия и версия с ошибками обрабатываются отдельно.
+
+Неверные ссылки контекста дают `ValueError`, а не замечание о документах подрядчика. Автоматическая подготовка контекста и извлечение таблиц относятся к входным слоям. Сам `calc` PDF не читает.
+
+Вызов из пайплайна: `run(source_dir, out_dir, calc_context=context)`. Для отдельной проверки: `check(items, alignments, package=package, context=context)`.
 
 ## Как Alignment становится Finding
 

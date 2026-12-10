@@ -6,43 +6,12 @@ from decimal import Decimal
 from itertools import combinations
 from pathlib import Path
 
-from contracts import Alignment, Finding, FindingType, Relation, Severity, WorkItem
+from contracts import Alignment, CalcContext, Finding, FindingType, Package, Relation, WorkItem
+
+from .common import _finding, _number, _text
+from .context import check_context
 
 THRESHOLDS = Path(__file__).resolve().parents[2] / "sch" / "thresholds.json"
-
-
-def _number(value: int | float) -> Decimal:
-    return Decimal(str(value))
-
-
-def _text(value: Decimal) -> str:
-    return format(value.normalize(), "f")
-
-
-def _finding(
-    kind: FindingType,
-    items: list[WorkItem],
-    confidence: float,
-    summary: str,
-    recommendation: str,
-    expected: str | None = None,
-    actual: str | None = None,
-) -> Finding:
-    return {
-        "finding_id": "",
-        "type": kind,
-        "severity": Severity.HIGH,
-        "confidence": confidence,
-        "summary": summary,
-        "manual_review": False,
-        "recommendation": recommendation,
-        "expected": expected,
-        "actual": actual,
-        "evidence": [
-            {"document_id": item["document_id"], "page": item["page"], "quote": item["quote"]}
-            for item in items
-        ],
-    }
 
 
 def _check_row(item: WorkItem, tolerance: Decimal, confidence: float) -> list[Finding]:
@@ -128,7 +97,10 @@ def _check_labor(work_items: list[WorkItem], alignments: list[Alignment], confid
     return findings
 
 
-def check(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Finding]:
+def check(
+    work_items: list[WorkItem], alignments: list[Alignment],
+    package: Package | None = None, context: CalcContext | None = None,
+) -> list[Finding]:
     thresholds = json.loads(THRESHOLDS.read_text(encoding="utf-8"))
     tolerance = _number(thresholds["money_abs_tolerance"])
     confidence = thresholds["rule_confidence"]
@@ -140,6 +112,10 @@ def check(work_items: list[WorkItem], alignments: list[Alignment]) -> list[Findi
     for items in documents.values():
         findings.extend(_check_document(items, tolerance, confidence))
     findings.extend(_check_labor(work_items, alignments, confidence))
+    if context is not None:
+        if package is None:
+            raise ValueError("Для calc_context нужен пакет документов")
+        findings.extend(check_context(work_items, package, context, tolerance, confidence))
     for index, finding in enumerate(findings, start=1):
         finding["finding_id"] = f"calc-{index}"
     return findings

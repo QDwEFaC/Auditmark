@@ -210,6 +210,35 @@ class Evidence(TypedDict):
     """Дословный фрагмент. Не пересказ и не сгенерированное объяснение."""
 
 
+class ExpenseScope(TypedDict):
+    """Полная калькуляция для расходов одного договора и периода"""
+
+    expense_document_id: str
+    calculation_item_ids: list[str]
+
+
+class ExpenseProof(TypedDict):
+    """Проверенные подтверждения строки, пустой список означает их отсутствие"""
+
+    expense_item_id: str
+    evidence: list[Evidence]
+
+
+class TotalPair(TypedDict):
+    """Итоги с одинаковым смыслом, периодом и составом работ"""
+
+    expected_item_id: str
+    actual_item_id: str
+
+
+class CalcContext(TypedDict):
+    """Неизвестные связи не включаются в списки и не считаются ошибками"""
+
+    expense_scopes: list[ExpenseScope]
+    expense_proofs: list[ExpenseProof]
+    total_pairs: list[TotalPair]
+
+
 class Alignment(TypedDict):
     """Связь работ, найденная match. Это еще не замечание.
 
