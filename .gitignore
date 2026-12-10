@@ -1,0 +1,7 @@
+.*
+!.python-version
+__pycache__/
+ЗАДАНИЕ.md
+/*.py
+input/*
+/docs/00-obzor.md

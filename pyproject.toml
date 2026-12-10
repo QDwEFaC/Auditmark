@@ -5,6 +5,7 @@ description = "Локальный аудитор отчетности: свер�
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pdfplumber>=0.11.11",
+    "pypdf[image]>=7.3.1",
 ]
 
 [dependency-groups]
