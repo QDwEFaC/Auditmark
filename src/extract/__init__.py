@@ -128,36 +128,77 @@ def _extract_from_pdf(pdf_path: Path, doc_id: str, role: str) -> list[WorkItem]:
     with pdfplumber.open(str(pdf_path)) as pdf:
         for page_idx, page in enumerate(pdf.pages, start=1):
             tables = page.extract_tables() or []
+            
             for table in tables:
                 if not table or len(table) < 2:
+                    continue                
+         
+                # Ищем в таблице строку, где есть слова, похожие на названия колонок
+                header_idx = -1
+                col_qty = col_price = col_cost = col_title = -1
+                
+                for i, row in enumerate(table):
+                    row_str = " ".join(str(c).lower() for c in row if c)
+                    # Если в строке есть хотя бы 2 ключевых слова — это шапка
+                    keywords = ["кол-во", "количество", "цена", "стоимость", "тариф", "сумма", "наименование", "объем"]
+                    if sum(1 for kw in keywords if kw in row_str) >= 2:
+                        header_idx = i
+                        for j, cell in enumerate(row):
+                            if not cell: continue
+                            c = str(cell).lower().replace("\n", " ")
+                            # Ищем колонку с количеством (часами)
+                            if "кол-во" in c or "количество" in c or "объем" in c: col_qty = j
+                            # Ищем колонку с ценой (ставкой)
+                            elif "цена" in c or "тариф" in c or "ставка" in c: col_price = j
+                            # Ищем колонку со стоимостью (суммой)
+                            elif "стоимость" in c or "сумма" in c: col_cost = j
+                            # Ищем колонку с названием
+                            elif "наименование" in c or "услуг" in c or "работ" in c: col_title = j
+                        break
+                
+                if header_idx == -1:
                     continue
+                
+                # Парсинг строк
+                for row in table[header_idx + 1:]:
+                    if not row or all(not c for c in row): continue
                     
-                for row in table:
-                    if not row or all(not c for c in row):
-                        continue
-                    quote = " | ".join(str(c).strip() if c else "" for c in row)
+                    clean_row = [str(c).replace("\n", " ").strip() if c else "" for c in row]
+                    quote = " | ".join(clean_row)
                     
-                    if any("итого" in str(c).lower() for c in row if c):
-                        nums = [_to_number(str(c)) for c in row if _to_number(str(c)) is not None]
+                    # Пропускаем подзаголовки (типа "1а", "1б" или пустые строки)
+                    if "1а" in quote or "1б" in quote: continue
+                    
+                    # Итог
+                    if any("итого" in c.lower() for c in clean_row):
+                        # Ищем самую большую цифру в строке - это итоговая сумма
+                        nums = [_to_number(c) for c in clean_row if _to_number(c) is not None]
                         if nums:
                             items.append(_make_item(
                                 item_id=f"{doc_id}-p{page_idx}-total-{len(items)}",
                                 document_id=doc_id, page=page_idx, quote=quote,
-                                cost=nums[-1], is_total=True
+                                cost=max(nums), is_total=True
                             ))
                         continue
                     
-                    nums = [_to_number(str(c)) for c in row if _to_number(str(c)) is not None]
-                    if len(nums) >= 3:
-                        task_num = str(row[0]).strip() if row[0] else None
-                        title = str(row[1]).strip() if len(row) > 1 and row[1] else None
-                        
+                    # Берем данные только из тех колонок, которые мы нашли в шапке
+                    qty = _to_number(clean_row[col_qty]) if col_qty != -1 and col_qty < len(clean_row) else None
+                    price = _to_number(clean_row[col_price]) if col_price != -1 and col_price < len(clean_row) else None
+                    cost = _to_number(clean_row[col_cost]) if col_cost != -1 and col_cost < len(clean_row) else None
+                    title = clean_row[col_title] if col_title != -1 and col_title < len(clean_row) and clean_row[col_title] else None
+                    
+                    # Номер задачи - это первая колонка (обычно она всегда первая)
+                    task_num = clean_row[0] if clean_row[0] else None
+                    
+                    # Если нашли хоть какие-то числа - добавляем
+                    if qty is not None or price is not None or cost is not None:
                         items.append(_make_item(
                             item_id=f"{doc_id}-p{page_idx}-row-{len(items)}",
                             document_id=doc_id, page=page_idx, quote=quote,
                             task_number=task_num, title=title,
-                            labor_hours=nums[0], hourly_rate=nums[1], cost=nums[2]
+                            labor_hours=qty, hourly_rate=price, cost=cost
                         ))
+                        
     return items
 
 
