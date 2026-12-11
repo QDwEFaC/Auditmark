@@ -4,12 +4,16 @@ version = "0.1.0"
 description = "Локальный аудитор отчетности: сверяет отчет с техническим заданием и показывает фрагмент под каждым замечанием."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "fastapi>=0.167.0",
     "pdfplumber>=0.11.11",
     "pypdf[image]>=7.3.1",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest",
 ]
 

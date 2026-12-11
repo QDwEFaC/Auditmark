@@ -1,5 +1,6 @@
 .*
 !.python-version
+!.dockerignore
 __pycache__/
 ЗАДАНИЕ.md
 /*.py
