@@ -16,6 +16,7 @@ from pathlib import Path
 from calc import check
 from contracts import (
     Alignment,
+    CalcContext,
     FieldMismatch,
     Finding,
     FindingType,
@@ -156,12 +157,15 @@ def findings_from_alignments(
     return findings
 
 
-def run(source_dir: Path, out_dir: Path | None = None) -> RunResult:
+def run(
+    source_dir: Path, out_dir: Path | None = None,
+    calc_context: CalcContext | None = None,
+) -> RunResult:
     """Прогоняет комплект через все слои и, если задан каталог, пишет отчет."""
     package = ingest(Path(source_dir))
     work_items = extract(package)
     alignments = match(work_items)
-    findings = list(check(work_items, alignments))
+    findings = list(check(work_items, alignments, package=package, context=calc_context))
     findings.extend(findings_from_alignments(work_items, alignments))
     findings.extend(check_images(package))
     if out_dir is not None:

@@ -138,3 +138,202 @@ def test_negative_number_is_numeric_anomaly():
     kinds = {item["type"] for item in findings}
     assert "numeric_anomaly" in kinds
     assert "cost_not_hours_times_rate" not in kinds
+
+
+def test_money_tolerance_includes_boundary():
+    item = work(labor_hours=3, hourly_rate=0.1, cost=1.3)
+    assert check([item], []) == []
+
+
+def test_total_requires_all_row_costs():
+    rows = [work(item_id="known", cost=100), work(item_id="unknown")]
+    total = work(item_id="total", is_total=True, cost=200)
+    assert check([*rows, total], []) == []
+
+
+def test_documents_have_separate_totals_and_task_numbers():
+    items = [
+        work(item_id="a", document_id="first", task_number="1", cost=100),
+        work(item_id="a-total", document_id="first", is_total=True, cost=100),
+        work(item_id="b", document_id="second", task_number="1", cost=200),
+        work(item_id="b-total", document_id="second", is_total=True, cost=200),
+    ]
+    assert check(items, []) == []
+
+
+def test_zero_rate_and_priority_of_cost_mismatch():
+    item = work(hourly_rate=0, cost=100)
+    findings = check([item], [])
+    assert [finding["type"] for finding in findings] == ["numeric_anomaly"]
+
+    item["labor_hours"] = 2
+    findings = check([item], [])
+    assert [finding["type"] for finding in findings] == ["cost_not_hours_times_rate"]
+
+
+def test_labor_requires_same_work_and_deduplicates_pairs():
+    items = [
+        work(item_id="a", labor_hours=12),
+        work(item_id="b", document_id="report", labor_hours=8),
+    ]
+    alignment = {
+        "alignment_id": "pair",
+        "relation": "uncertain",
+        "item_ids": ["a", "b"],
+        "score": 0.9,
+        "note": "",
+        "field_mismatches": [],
+    }
+    assert check(items, []) == []
+    assert check(items, [alignment]) == []
+
+    alignment["relation"] = "same_work"
+    reversed_pair = dict(alignment, item_ids=["b", "a"])
+    findings = check(items, [alignment, reversed_pair])
+    assert len(findings) == 1
+    assert findings[0]["type"] == "labor_mismatch"
+    validate(findings[0], Finding)
+
+
+def expense_case(tmp_path):
+    proof_path = tmp_path / "finance.pdf"
+    proof_path.write_bytes(b"fixture")
+    package = {
+        "package_id": "period",
+        "documents": [
+            {"document_id": "calculation", "role": "calculation", "path": str(proof_path), "pages": []},
+            {"document_id": "expense", "role": "expense", "path": str(proof_path), "pages": []},
+        ],
+    }
+    items = [
+        work(item_id="approved", task_number="1", title="Оплата сервиса"),
+        work(item_id="spent", document_id="expense", task_number="1", title="Оплата сервиса"),
+    ]
+    context = {"expense_scopes": [], "expense_proofs": [], "total_pairs": []}
+    return items, package, context
+
+
+def test_expense_checks_cover_three_types(tmp_path):
+    from contracts import CalcContext
+
+    items, package, context = expense_case(tmp_path)
+    items[1]["title"] = "Оплата подписки"
+    items.append(work(item_id="extra", document_id="expense", task_number="2", title="Доставка"))
+    context["expense_scopes"] = [{"expense_document_id": "expense", "calculation_item_ids": ["approved"]}]
+    context["expense_proofs"] = [{"expense_item_id": "spent", "evidence": []}]
+    validate(context, CalcContext)
+
+    findings = check(items, [], package, context)
+
+    assert {finding["type"] for finding in findings} == {
+        "expense_name_mismatch", "extra_expense", "expense_without_proof",
+    }
+    assert len({finding["finding_id"] for finding in findings}) == 3
+    for finding in findings:
+        validate(finding, Finding)
+        assert finding["evidence"]
+    mismatch = next(f for f in findings if f["type"] == "expense_name_mismatch")
+    assert mismatch["expected"] == "Оплата сервиса"
+    assert mismatch["actual"] == "Оплата подписки"
+    assert mismatch["manual_review"] is True
+
+
+def test_unknown_links_do_not_mean_missing_proof_or_extra_expense(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    items[1]["title"] = "Другая услуга"
+    assert check(items, [], package, context) == []
+
+
+def test_expense_title_matches_after_normalization_and_renumbering(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    items[1].update(title="ОПЛАТА  СЕРВИСА.", task_number="7")
+    context["expense_scopes"] = [{"expense_document_id": "expense", "calculation_item_ids": ["approved"]}]
+    assert check(items, [], package, context) == []
+
+
+def test_proof_can_be_a_page_inside_the_expense_document(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    context["expense_proofs"] = [{
+        "expense_item_id": "spent",
+        "evidence": [{"document_id": "expense", "page": 12, "quote": "Счет на оплату"}],
+    }]
+    assert check(items, [], package, context) == []
+
+
+def test_missing_proof_file_is_reported(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    package["documents"].append({
+        "document_id": "receipt", "role": "evidence", "path": str(tmp_path / "missing.pdf"), "pages": [],
+    })
+    context["expense_proofs"] = [{
+        "expense_item_id": "spent",
+        "evidence": [{"document_id": "receipt", "page": 1, "quote": "Счет"}],
+    }]
+    findings = check(items, [], package, context)
+    assert [finding["type"] for finding in findings] == ["expense_without_proof"]
+
+
+def test_explicit_total_pairs_and_tolerance(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    items = [
+        work(item_id="planned", is_total=True, cost=100),
+        work(item_id="reported", document_id="expense", is_total=True, cost=102),
+    ]
+    assert check(items, [], package, context) == []
+    pair = {"expected_item_id": "planned", "actual_item_id": "reported"}
+    context["total_pairs"] = [pair, pair]
+    findings = check(items, [], package, context)
+    assert len(findings) == 1
+    assert money(findings, "total_mismatch", 100, 102)
+    assert len(findings[0]["evidence"]) == 2
+    items[1]["cost"] = 101
+    assert check(items, [], package, context) == []
+
+
+def test_incorrect_context_is_not_a_document_finding(tmp_path):
+    import pytest
+
+    items, package, context = expense_case(tmp_path)
+    context["expense_proofs"] = [{"expense_item_id": "unknown", "evidence": []}]
+    with pytest.raises(ValueError, match="Не найдена строка"):
+        check(items, [], package, context)
+    with pytest.raises(ValueError, match="нужен пакет"):
+        check(items, [], context=context)
+
+
+def test_empty_approved_scope_means_no_expenses_were_approved(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    context["expense_scopes"] = [{"expense_document_id": "expense", "calculation_item_ids": []}]
+    findings = check(items, [], package, context)
+    assert [finding["type"] for finding in findings] == ["extra_expense"]
+
+
+def test_incomplete_title_does_not_create_an_extra_expense(tmp_path):
+    items, package, context = expense_case(tmp_path)
+    items[1]["title"] = None
+    context["expense_scopes"] = [{"expense_document_id": "expense", "calculation_item_ids": ["approved"]}]
+    assert check(items, [], package, context) == []
+
+
+def test_total_mismatch_replaces_total_anomaly_only():
+    row = work(item_id="row", cost=-100, quote="Строка: -100")
+    total = work(item_id="total", is_total=True, cost=-10, quote="Итого: -10")
+    findings = check([row, total], [])
+    anomalies = [finding for finding in findings if finding["type"] == "numeric_anomaly"]
+    assert len(anomalies) == 1
+    assert anomalies[0]["evidence"][0]["quote"] == row["quote"]
+    assert money(findings, "total_mismatch", -100, -10)
+    assert len(findings) == 2
+    assert [finding["type"] for finding in check([total], [])] == ["numeric_anomaly"]
+
+
+def test_total_pair_mismatch_replaces_total_anomaly(tmp_path):
+    _, package, context = expense_case(tmp_path)
+    items = [
+        work(item_id="planned", is_total=True, cost=100, quote="Итого: 100"),
+        work(item_id="reported", document_id="expense", is_total=True, cost=-10, quote="Итого: -10"),
+    ]
+    context["total_pairs"] = [{"expected_item_id": "planned", "actual_item_id": "reported"}]
+    findings = check(items, [], package, context)
+    assert len(findings) == 1
+    assert money(findings, "total_mismatch", 100, -10)
