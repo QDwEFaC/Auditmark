@@ -10,8 +10,17 @@
 Выход: EvalSummary с полями found: int, missed: int, unexpected: int.
 """
 
+from collections import Counter
+
 from contracts import EvalSummary, Finding
 
 
 def compare(expected: list[Finding], actual: list[Finding]) -> EvalSummary:
-    raise NotImplementedError("eval")
+    expected_counts = Counter((item["type"], item["expected"], item["actual"]) for item in expected)
+    actual_counts = Counter((item["type"], item["expected"], item["actual"]) for item in actual)
+    found = (expected_counts & actual_counts).total()
+    return {
+        "found": found,
+        "missed": len(expected) - found,
+        "unexpected": len(actual) - found,
+    }

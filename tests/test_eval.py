@@ -12,7 +12,9 @@ BASE = {
 }
 
 
-def sample(finding_id: str, expected: str, actual: str, kind: str = "cost_not_hours_times_rate"):
+def sample(
+    finding_id: str, expected: str | None, actual: str | None, kind: str = "cost_not_hours_times_rate"
+):
     return dict(BASE, finding_id=finding_id, type=kind, expected=expected, actual=actual)
 
 
@@ -39,3 +41,18 @@ def test_compare_counts_missed_and_unexpected():
     assert summary["found"] == 1
     assert summary["missed"] == 1
     assert summary["unexpected"] == 1
+
+
+def test_compare_matches_each_occurrence_once():
+    expected = [
+        sample("e1", None, None, kind="missing_in_report"),
+        sample("e2", None, None, kind="missing_in_report"),
+        sample("e3", None, None, kind="extra_in_report"),
+    ]
+    actual = [
+        sample("a1", None, None, kind="missing_in_report"),
+        sample("a2", None, None, kind="extra_in_report"),
+        sample("a3", None, None, kind="extra_in_report"),
+    ]
+
+    assert compare(expected, actual) == {"found": 2, "missed": 1, "unexpected": 1}
