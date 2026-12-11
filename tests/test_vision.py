@@ -3,9 +3,8 @@ from PIL import Image
 
 from contracts import Finding
 from vision import check_images
-
+from pypdf import PdfWriter
 from helpers import solid, validate, write_png
-
 
 def test_exact_and_near_duplicates(tmp_path):
     red = solid((200, 30, 30))
@@ -110,3 +109,80 @@ def test_finds_duplicate_and_near_duplicate_images_in_pdfs(tmp_path):
     }
     assert locations == {"report-a": (2, 1), "report-b": (1, 1)}
     validate(exact_match, Finding)
+
+def test_ignores_broken_pdf_and_checks_other_images(tmp_path, thresholds):
+    image_a = tmp_path / "image-a.png"
+    image_b = tmp_path / "image-b.png"
+    broken_pdf = tmp_path / "broken.pdf"
+
+    write_png(image_a, solid((200, 30, 30)))
+    write_png(image_b, solid((200, 30, 30)))
+    broken_pdf.write_bytes(b"not a PDF")
+
+    documents = [
+        {
+            "document_id": "image-a",
+            "role": "evidence",
+            "path": str(image_a),
+            "pages": [],
+        },
+        {
+            "document_id": "broken-pdf",
+            "role": "evidence",
+            "path": str(broken_pdf),
+            "pages": [],
+        },
+        {
+            "document_id": "image-b",
+            "role": "evidence",
+            "path": str(image_b),
+            "pages": [],
+        },
+    ]
+
+    findings = check_images({
+        "package_id": "broken-pdf-case",
+        "documents": documents,
+    })
+
+    assert all(
+        finding["confidence"] == thresholds["rule_confidence"]
+        for finding in findings
+    )
+
+    duplicate_groups = [
+        {item["document_id"] for item in finding["evidence"]}
+        for finding in findings
+        if finding["type"] == "image_duplicate"
+    ]
+
+    assert {"image-a", "image-b"} in duplicate_groups
+
+def test_ignores_encrypted_pdf_and_checks_other_images(tmp_path):
+    image_a = tmp_path / "image-a.png"
+    image_b = tmp_path / "image-b.png"
+    encrypted_pdf = tmp_path / "encrypted.pdf"
+
+    write_png(image_a, solid((200, 30, 30)))
+    write_png(image_b, solid((200, 30, 30)))
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=72, height=72)
+    writer.encrypt("test-password")
+    with encrypted_pdf.open("wb") as pdf_file:
+        writer.write(pdf_file)
+
+    documents = [
+        {"document_id": "image-a", "role": "evidence", "path": str(image_a), "pages": []},
+        {"document_id": "encrypted-pdf", "role": "evidence", "path": str(encrypted_pdf), "pages": []},
+        {"document_id": "image-b", "role": "evidence", "path": str(image_b), "pages": []},
+    ]
+
+    findings = check_images({"package_id": "encrypted-pdf-case", "documents": documents})
+
+    duplicate_groups = [
+        {item["document_id"] for item in finding["evidence"]}
+        for finding in findings
+        if finding["type"] == "image_duplicate"
+    ]
+    assert {"image-a", "image-b"} in duplicate_groups
