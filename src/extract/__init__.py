@@ -48,16 +48,144 @@ def _make_item(**kwargs) -> WorkItem:
 
 
 #1. Текстовая ветка
+def _clean_text_title(text: str, role: str) -> str | None:
+    """Убирает технические хвосты и лишние данные из названия."""
+    if not text or not text.strip():
+        return None
+        
+    # Обрезаем по ключевым словам
+    for keyword in ["Трудоемкость:", "Ставка:", "Стоимость:", "Категория:", "Срок:", "Требование:"]:
+        if keyword in text:
+            text = text.split(keyword)[0]
+    
+    # Для расходов обрезаем по единицам измерения (месяц, шт, услуга) или цифрам
+    if role == DocumentRole.EXPENSE:
+        text = re.split(r"\s+(?:месяц|шт|услуга|руб|\d)", text)[0]
+        
+    return text.strip().rstrip(". ")
+
 def _extract_from_text(text: str, doc_id: str, role: str, page_num: int) -> list[WorkItem]:
     items = []
     lines = text.splitlines()
+    
+    current_task = None
     
     for line in lines:
         clean_line = line.strip()
         if not clean_line:
             continue
             
-        # Итоги (Калькуляция, Расходы)
+        # Поиск задач
+        match = re.match(r"^(?:Заявка\s+[\w\-\.]+\s+)?(?:Задача\s+)?(\d+(?:\.\d+)*)\.?\s*(.*)", clean_line, re.IGNORECASE)
+        
+        if match:
+            task_num = match.group(1)
+            rest = match.group(2)
+            
+            # Расходы
+            if role == DocumentRole.EXPENSE:
+                nums = re.findall(r"\d+(?:\s\d+)*(?:[.,]\d+)?", rest)
+                cost = _to_number(nums[-1]) if nums else None
+                title = _clean_text_title(rest, role)
+                
+                current_task = _make_item(
+                    item_id=f"{doc_id}-p{page_num}-row-{len(items)}",
+                    document_id=doc_id, page=page_num, quote=clean_line,
+                    task_number=task_num, title=title, cost=cost
+                )
+                items.append(current_task)
+                continue
+            
+            # Калькуляция
+            if role == DocumentRole.CALCULATION:
+                nums = re.findall(r"\d+(?:\s\d+)*(?:[.,]\d+)?", rest)
+                if len(nums) >= 3:
+                    labor, rate, cost = nums[-3], nums[-2], nums[-1]
+                    title = _clean_text_title(rest, role)
+                    current_task = _make_item(
+                        item_id=f"{doc_id}-p{page_num}-row-{len(items)}",
+                        document_id=doc_id, page=page_num, quote=clean_line,
+                        task_number=task_num, title=title,
+                        labor_hours=_to_number(labor), 
+                        hourly_rate=_to_number(rate), 
+                        cost=_to_number(cost)
+                    )
+                    items.append(current_task)
+                continue
+                
+            # Постановка, очет, заявка
+            if role in (DocumentRole.SPECIFICATION, DocumentRole.REPORT, DocumentRole.APPLICATION):
+                # Категория
+                category = None
+                if "категория:" in rest.lower():
+                    cat_match = re.search(r"категория:\s*([^.;]+)", rest, re.IGNORECASE)
+                    if cat_match: category = cat_match.group(1).strip().rstrip(".")
+                
+                # Срок (ищем "Срок:" и "в течение ... дней")
+                deadline = None
+                if "срок:" in rest.lower():
+                    dl_match = re.search(r"срок:\s*(\d{2}\.\d{2}\.\d{4}|\d{2}\.\d{2}\.\d{2}|[^\n;]+)", rest, re.IGNORECASE)
+                    if dl_match: deadline = dl_match.group(1).strip().rstrip(".")
+                elif "в течение" in rest.lower():
+                    dl_match = re.search(r"в течение\s+([^\n;]+)", rest, re.IGNORECASE)
+                    if dl_match: deadline = dl_match.group(1).strip().rstrip(".")
+                
+                # Требование
+                req = None
+                if "требование:" in rest.lower():
+                    req_match = re.search(r"требование:\s*([^\n;]+)", rest, re.IGNORECASE)
+                    if req_match: req = req_match.group(1).strip().rstrip(".")
+                elif "должна содержать" in rest.lower():
+                    req_match = re.search(r"(должна содержать[^\n;]+)", rest, re.IGNORECASE)
+                    if req_match: req = req_match.group(1).strip().rstrip(".")
+
+                title = _clean_text_title(rest, role)
+                
+                # Логика для отчетов (title и completed_work)
+                completed = None
+                if role == DocumentRole.REPORT:
+                    if "исполнитель" in rest.lower() or "вывод:" in rest.lower():
+                        completed = title
+                        title = None
+                    # Если текст длинный (описание) или начинается с глагола действия
+                    elif title and (len(title) > 60 or any(title.lower().startswith(w) for w in ["подготовлен", "разработан", "создан", "настроен", "выполнен", "проведен"])):
+                        completed = title
+                        # Если это длинное описание, то title должен быть None
+                        if len(title) > 60:
+                            title = None
+                        else:
+                            title = completed
+                    else:
+                        if "вывод:" in rest.lower():
+                            comp_match = re.search(r"вывод:\s*(.*)", rest, re.IGNORECASE)
+                            if comp_match: completed = comp_match.group(1).strip().rstrip(".")
+
+                # Ищем часы в отчете
+                labor_hours = None
+                if role == DocumentRole.REPORT:
+                    hours_match = re.search(r"трудоемкость:\s*(\d+(?:[.,]\d+)?)", rest, re.IGNORECASE)
+                    if hours_match: labor_hours = _to_number(hours_match.group(1))
+
+                current_task = _make_item(
+                    item_id=f"{doc_id}-p{page_num}-row-{len(items)}",
+                    document_id=doc_id, page=page_num, quote=clean_line,
+                    task_number=task_num, title=title, completed_work=completed,
+                    category=category, deadline=deadline, result_requirements=req,
+                    labor_hours=labor_hours
+                )
+                items.append(current_task)
+                continue
+                
+        # Выводы (для отчетов)
+        if role == DocumentRole.REPORT and current_task and "вывод:" in clean_line.lower():
+            comp_match = re.search(r"вывод:\s*(.*)", clean_line, re.IGNORECASE)
+            if comp_match:
+                existing = current_task["completed_work"] or ""
+                current_task["completed_work"] = (existing + " " + comp_match.group(1).strip().rstrip(".")).strip()
+            current_task["quote"] += "\n" + clean_line 
+            continue
+
+        # Итоги
         if role in (DocumentRole.CALCULATION, DocumentRole.EXPENSE) and ("итого" in clean_line.lower() or "всего" in clean_line.lower()):
             nums = re.findall(r"\d+(?:\s\d+)*(?:[.,]\d+)?", clean_line)
             if nums:
@@ -66,59 +194,8 @@ def _extract_from_text(text: str, doc_id: str, role: str, page_num: int) -> list
                     document_id=doc_id, page=page_num, quote=clean_line,
                     cost=_to_number(nums[-1]), is_total=True
                 ))
-            continue
-
-        # Работы (Калькуляция, Расходы)
-        if role in (DocumentRole.CALCULATION, DocumentRole.EXPENSE):
-            match = re.match(r"^(?:Задача\s+)?(\d+(?:\.\d+)?)\.?\s*(.*)", clean_line, re.IGNORECASE)
-            if match:
-                task_num, rest = match.group(1), match.group(2)
-                nums = re.findall(r"\d+(?:\s\d+)*(?:[.,]\d+)?", rest)
-                if len(nums) >= 3:
-                    # Название - всё, что стоит до первого числа
-                    title_match = re.match(r"([^\d]+)", rest)
-                    items.append(_make_item(
-                        item_id=f"{doc_id}-p{page_num}-row-{len(items)}",
-                        document_id=doc_id, page=page_num, quote=clean_line,
-                        task_number=task_num, 
-                        title=title_match.group(1).strip() if title_match else None,
-                        labor_hours=_to_number(nums[0]), 
-                        hourly_rate=_to_number(nums[1]), 
-                        cost=_to_number(nums[2])
-                    ))
-                continue
-
-        # Работы (Постановка, Отчет)
-        if role in (DocumentRole.SPECIFICATION, DocumentRole.REPORT):
-            match = re.match(r"^\s*Задача\s+(\d+(?:\.\d+)*)\.?\s*(.*)", clean_line, re.IGNORECASE)
-            if match:
-                task_num = match.group(1)
-                rest = match.group(2)
                 
-                category = None
-                if "категория:" in rest.lower():
-                    cat_match = re.search(r"категория:\s*([^.;]+)", rest, re.IGNORECASE)
-                    if cat_match: category = cat_match.group(1).strip()
-                deadline = None
-                if "срок:" in rest.lower():
-                    dl_match = re.search(r"срок:\s*([^.;]+)", rest, re.IGNORECASE)
-                    if dl_match: deadline = dl_match.group(1).strip()
-                req = None
-                if "требование:" in rest.lower():
-                    req_match = re.search(r"требование:\s*([^.;]+)", rest, re.IGNORECASE)
-                    if req_match: req = req_match.group(1).strip()
-
-                title = rest.strip()
-                completed = rest.strip() if role == DocumentRole.REPORT else None
-
-                items.append(_make_item(
-                    item_id=f"{doc_id}-p{page_num}-row-{len(items)}",
-                    document_id=doc_id, page=page_num, quote=clean_line,
-                    task_number=task_num, title=title, completed_work=completed,
-                    category=category, deadline=deadline, result_requirements=req
-                ))
     return items
-
 
 #2. PDF ветка
 def _extract_from_pdf(pdf_path: Path, doc_id: str, role: str) -> list[WorkItem]:
