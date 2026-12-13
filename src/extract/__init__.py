@@ -12,9 +12,12 @@
 Выход: list[WorkItem]. У каждого элемента заполнены все поля типа, неизвестное значение равно None.
 """
 
+
 from __future__ import annotations
 
 import re
+import httpx
+import json
 from pathlib import Path
 from contracts import DocumentRole, Package, WorkItem
 
@@ -197,6 +200,76 @@ def _extract_from_text(text: str, doc_id: str, role: str, page_num: int) -> list
                 
     return items
 
+# Запасной путь с LLM
+def _extract_with_model(text: str, doc_id: str, page_num: int) -> list[WorkItem]:
+    """Запасной путь: извлекает работы через локальную LLM (Qwen3 через Ollama)."""
+    if not text.strip():
+        return []
+    
+    # Усиленный промпт с примером
+    prompt = f"""Ты — аудитор. Твоя задача — извлечь данные о работах из текста.
+Верни ТОЛЬКО JSON-массив. Не пиши никаких объяснений, только JSON.
+Каждый объект должен содержать строго эти поля:
+- "task_number": строка (номер задачи) или null
+- "title": строка (название работы) или null
+- "labor_hours": число (часы) или null
+- "hourly_rate": число (ставка) или null
+- "cost": число (стоимость) или null
+- "is_total": true/false
+
+Пример:
+Текст: "Задача 5. Разработка сайта. Трудоемкость: 10 часов. Ставка: 1500. Стоимость: 15000."
+Ответ: [{{"task_number": "5", "title": "Разработка сайта", "labor_hours": 10, "hourly_rate": 1500, "cost": 15000, "is_total": false}}]
+
+Теперь извлеки данные из этого текста:
+{text}
+"""
+    
+    try:
+        response = httpx.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "qwen3:1.7b",
+                "prompt": prompt,
+                "stream": False,
+                "format": "json",
+                "options": {
+                    "temperature": 0.0,
+                    "num_predict": 1000
+                }
+            },
+            timeout=120.0,
+        )
+        response.raise_for_status()
+        result = response.json()
+        
+        raw_json = result.get("response", "[]")
+        data = json.loads(raw_json)
+        
+        if isinstance(data, dict):
+            data = [data]
+            
+        items = []
+        for idx, obj in enumerate(data):
+            items.append(_make_item(
+                item_id=f"{doc_id}-p{page_num}-model-{idx}",
+                document_id=doc_id,
+                page=page_num,
+                quote=text[:500], 
+                task_number=obj.get("task_number"),
+                title=obj.get("title"),
+                labor_hours=_to_number(obj.get("labor_hours")),
+                hourly_rate=_to_number(obj.get("hourly_rate")),
+                cost=_to_number(obj.get("cost")),
+                is_total=obj.get("is_total", False),
+                confidence=0.8, 
+            ))
+        return items
+    except Exception as e:
+        print(f"Ошибка LLM: {e}")
+        return []
+
+
 #2. PDF ветка
 def _extract_from_pdf(pdf_path: Path, doc_id: str, role: str) -> list[WorkItem]:
     if not pdfplumber or not pdf_path.exists() or role == DocumentRole.OTHER:
@@ -321,7 +394,13 @@ def extract(package: Package) -> list[WorkItem]:
         for page in doc["pages"]:
             text = page.get("text") or ""
             if text.strip():
-                items.extend(_extract_from_text(text, doc_id, role, page["page"]))
+                page_items = _extract_from_text(text, doc_id, role, page["page"])
+                
+                # Если правила ничего не нашли пробуем модель
+                if not page_items and role in (DocumentRole.CALCULATION, DocumentRole.REPORT):
+                    page_items = _extract_with_model(text, doc_id, page["page"])
+                
+                items.extend(page_items)
                 
         # Парсим PDF, если это PDF (независимо от того, был ли текст)
         path = Path(doc["path"])
