@@ -1,0 +1,585 @@
+{
+  "date": "2026-12-13",
+  "approach": "frida",
+  "model": "ai-forever/FRIDA",
+  "command": "uv run python experiments/match/frida.py",
+  "threshold": 0.75,
+  "passed": 73,
+  "failed": 9,
+  "cases": [
+    {
+      "case_id": "same-work",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.843,
+      "ok": true
+    },
+    {
+      "case_id": "different-meaning",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.77,
+      "ok": false
+    },
+    {
+      "case_id": "same-para-segments",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.921,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-triggers",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.813,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-invite-layout",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.928,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-digest",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.893,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-landing",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.894,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-webinar-china",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.851,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-media-plan",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.891,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-survey",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.928,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-offer-template",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.921,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-moderation",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.828,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-journey",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.92,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-support-letters",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.821,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-utm",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.902,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-exhibition-contacts",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.863,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-banners",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.859,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-calls",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.89,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-cabinet-guide",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.891,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-open-stats",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.897,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-topics",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.925,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-checklist",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.835,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-mobile",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.923,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-cases",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.901,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-welcome",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.778,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-rubric",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.962,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-ab-test",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.81,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-dormant",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.871,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-tone",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.936,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-word-order",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.909,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-yo",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.953,
+      "ok": true
+    },
+    {
+      "case_id": "same-para-consent",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.843,
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-calendar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.959,
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-webinar-date",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.91,
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-layout-approval",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.969,
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-base-update",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.958,
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-digest-send",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.861,
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-cabinet-faq",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.921,
+      "ok": true
+    },
+    {
+      "case_id": "same-category-digest-cat",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.897,
+      "ok": true
+    },
+    {
+      "case_id": "same-category-webinar-announce",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.938,
+      "ok": true
+    },
+    {
+      "case_id": "same-category-stand-followup",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.866,
+      "ok": true
+    },
+    {
+      "case_id": "same-category-cabinet-news",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.964,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-layouts",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.962,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-trigger-setup",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.934,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-stats",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.981,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-send-calendar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.942,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-form-leads",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.907,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-webinar-report",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.946,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-promo-segments",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.93,
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-copywriting",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.947,
+      "ok": true
+    },
+    {
+      "case_id": "same-app-support-series",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.825,
+      "ok": true
+    },
+    {
+      "case_id": "same-app-cabinet-webinar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.874,
+      "ok": true
+    },
+    {
+      "case_id": "same-app-reactivation",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.831,
+      "ok": true
+    },
+    {
+      "case_id": "same-app-expo-banners",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.953,
+      "ok": true
+    },
+    {
+      "case_id": "same-app-industry-base",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.924,
+      "ok": true
+    },
+    {
+      "case_id": "same-app-consult-form",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.925,
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-comm-map",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.969,
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-digest-template",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.881,
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-trigger-script",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.953,
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-unsubscribe",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.857,
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-segment-desc",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.961,
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-quarter-plan",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.97,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-cabinet",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.784,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-layout-print",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.765,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-segment-guests",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.696,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-analytics",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.715,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-china-trip",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.722,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-consent-photo",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.689,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-calls-vendors",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.79,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-offer-contract",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.729,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-landing-reg",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.757,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-inactive",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.735,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-tone-speech",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.68,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-utm-site",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.759,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-digest-leaflet",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.754,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-banner-souvenir",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.769,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-gap-souvenirs-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.727,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-calls-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.578,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-banner-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.663,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-handoff",
+      "expect_relation": "uncertain",
+      "relation": "same_work",
+      "score": 0.767,
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-gap-headcount",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.623,
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-cancelled",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.744,
+      "ok": true
+    }
+  ]
+}
