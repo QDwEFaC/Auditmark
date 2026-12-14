@@ -1,0 +1,2126 @@
+{
+  "date": "2026-12-14",
+  "approach": "frida",
+  "model": "ai-forever/FRIDA",
+  "command": "uv run python -m experiments.match frida",
+  "passed": 89,
+  "failed": 11,
+  "cases": [
+    {
+      "case_id": "same-work",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.843,
+      "text_score": 0.843,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "different-meaning",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.77,
+      "text_score": 0.77,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-in-report",
+      "expect_relation": "missing_in_report",
+      "relation": "uncertain",
+      "score": 0.76,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "same-para-segments",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.921,
+      "text_score": 0.921,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-triggers",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.774,
+      "text_score": 0.774,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-invite-layout",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.928,
+      "text_score": 0.928,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-digest",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.856,
+      "text_score": 0.856,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-landing",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.894,
+      "text_score": 0.894,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-webinar-china",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.798,
+      "text_score": 0.798,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-media-plan",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.891,
+      "text_score": 0.891,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-survey",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.88,
+      "text_score": 0.88,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-offer-template",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.921,
+      "text_score": 0.921,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-moderation",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.781,
+      "text_score": 0.781,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-journey",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.92,
+      "text_score": 0.92,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-support-letters",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.824,
+      "text_score": 0.824,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-utm",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.902,
+      "text_score": 0.902,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-exhibition-contacts",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.78,
+      "text_score": 0.78,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-banners",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.859,
+      "text_score": 0.859,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-calls",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.837,
+      "text_score": 0.837,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-cabinet-guide",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.891,
+      "text_score": 0.891,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-open-stats",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.819,
+      "text_score": 0.819,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-topics",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.925,
+      "text_score": 0.925,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-checklist",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.796,
+      "text_score": 0.796,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-mobile",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.923,
+      "text_score": 0.923,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-cases",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.872,
+      "text_score": 0.872,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-welcome",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.778,
+      "text_score": 0.778,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-rubric",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.927,
+      "text_score": 0.927,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-ab-test",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.81,
+      "text_score": 0.81,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-dormant",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.859,
+      "text_score": 0.859,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-tone",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.936,
+      "text_score": 0.936,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-word-order",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.831,
+      "text_score": 0.831,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-yo",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.953,
+      "text_score": 0.953,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-consent",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.8,
+      "text_score": 0.8,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-calendar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.954,
+      "text_score": 0.954,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-webinar-date",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.881,
+      "text_score": 0.881,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-layout-approval",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.963,
+      "text_score": 0.963,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-base-update",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.929,
+      "text_score": 0.929,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-digest-send",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.836,
+      "text_score": 0.836,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-cabinet-faq",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.877,
+      "text_score": 0.877,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-digest-cat",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.897,
+      "text_score": 0.897,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-webinar-announce",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.938,
+      "text_score": 0.938,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-stand-followup",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.866,
+      "text_score": 0.866,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-cabinet-news",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.964,
+      "text_score": 0.964,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-layouts",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.933,
+      "text_score": 0.933,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-trigger-setup",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.885,
+      "text_score": 0.885,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-stats",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.949,
+      "text_score": 0.949,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-send-calendar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.871,
+      "text_score": 0.871,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-form-leads",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.861,
+      "text_score": 0.861,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-webinar-report",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.923,
+      "text_score": 0.923,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-promo-segments",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.897,
+      "text_score": 0.897,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-copywriting",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.892,
+      "text_score": 0.892,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-support-series",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.78,
+      "text_score": 0.78,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-cabinet-webinar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.815,
+      "text_score": 0.815,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-reactivation",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.813,
+      "text_score": 0.813,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-expo-banners",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.951,
+      "text_score": 0.951,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-industry-base",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.913,
+      "text_score": 0.913,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-consult-form",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.879,
+      "text_score": 0.879,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-comm-map",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.913,
+      "text_score": 0.913,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-digest-template",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.834,
+      "text_score": 0.834,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-trigger-script",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.902,
+      "text_score": 0.902,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-unsubscribe",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.826,
+      "text_score": 0.826,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-segment-desc",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.906,
+      "text_score": 0.906,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-quarter-plan",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.938,
+      "text_score": 0.938,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-cabinet",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.784,
+      "text_score": 0.784,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-layout-print",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.765,
+      "text_score": 0.765,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-segment-guests",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.696,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-analytics",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.715,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-china-trip",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.722,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-consent-photo",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.689,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-calls-vendors",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.79,
+      "text_score": 0.79,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-offer-contract",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.729,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-landing-reg",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.757,
+      "text_score": 0.757,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-inactive",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.735,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-tone-speech",
+      "expect_relation": "uncertain",
+      "relation": null,
+      "score": null,
+      "text_score": 0.68,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "uncertain-lex-utm-site",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.759,
+      "text_score": 0.759,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-digest-leaflet",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.754,
+      "text_score": 0.754,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-banner-souvenir",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.769,
+      "text_score": 0.769,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-souvenirs-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.682,
+      "text_score": 0.682,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-calls-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.53,
+      "text_score": 0.53,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-banner-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.621,
+      "text_score": 0.621,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-handoff",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.727,
+      "text_score": 0.727,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-headcount",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.569,
+      "text_score": 0.569,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-cancelled",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.715,
+      "text_score": 0.715,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-banner-sources",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-december-calendar",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-unsubscribe-contact",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-webinar-questions",
+      "expect_relation": "missing_in_report",
+      "relation": "uncertain",
+      "score": 0.815,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "missing-segment-exceptions",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-reply-address",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-english-invite",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-footer-legal",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-expo-upload",
+      "expect_relation": "missing_in_report",
+      "relation": "uncertain",
+      "score": 0.758,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "missing-unsubscribe-report",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-souvenirs",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-screen",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-partner-base",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-channel-announce",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-photo",
+      "expect_relation": "extra_in_report",
+      "relation": "uncertain",
+      "score": 0.753,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": false
+    },
+    {
+      "case_id": "extra-chinese",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-dedupe",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.95,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    }
+  ],
+  "alignments": [
+    {
+      "alignment_id": "frida-1",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-maps",
+        "report-maps"
+      ],
+      "score": 0.843,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-2",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-segments",
+        "report-segments"
+      ],
+      "score": 0.921,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-3",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-triggers",
+        "report-triggers"
+      ],
+      "score": 0.774,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-4",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-invite-layout",
+        "report-invite-layout"
+      ],
+      "score": 0.928,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-5",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-digest",
+        "report-digest"
+      ],
+      "score": 0.856,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-6",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-landing",
+        "report-landing"
+      ],
+      "score": 0.894,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-7",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-webinar-china",
+        "report-webinar-china"
+      ],
+      "score": 0.798,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-8",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-media-plan",
+        "report-media-plan"
+      ],
+      "score": 0.891,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-9",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-survey",
+        "report-survey"
+      ],
+      "score": 0.88,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-10",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-offer-template",
+        "report-offer-template"
+      ],
+      "score": 0.921,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-11",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-moderation",
+        "report-moderation"
+      ],
+      "score": 0.781,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-12",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-journey",
+        "report-journey"
+      ],
+      "score": 0.92,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-13",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-support-letters",
+        "report-support-letters"
+      ],
+      "score": 0.824,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-14",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-utm",
+        "report-utm"
+      ],
+      "score": 0.902,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-15",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-exhibition-contacts",
+        "report-exhibition-contacts"
+      ],
+      "score": 0.78,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-16",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-banners",
+        "report-banners"
+      ],
+      "score": 0.859,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-17",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calls",
+        "report-calls"
+      ],
+      "score": 0.837,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-18",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cabinet-guide",
+        "report-cabinet-guide"
+      ],
+      "score": 0.891,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-19",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-open-stats",
+        "report-open-stats"
+      ],
+      "score": 0.819,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-20",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-topics",
+        "report-topics"
+      ],
+      "score": 0.925,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-21",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-checklist",
+        "report-checklist"
+      ],
+      "score": 0.796,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-22",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-mobile",
+        "report-mobile"
+      ],
+      "score": 0.923,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-23",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cases",
+        "report-cases"
+      ],
+      "score": 0.872,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-24",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-welcome",
+        "report-welcome"
+      ],
+      "score": 0.778,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-25",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-rubric",
+        "report-rubric"
+      ],
+      "score": 0.927,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-26",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-ab-test",
+        "report-ab-test"
+      ],
+      "score": 0.81,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-27",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-dormant",
+        "report-dormant"
+      ],
+      "score": 0.859,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-28",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-tone",
+        "report-tone"
+      ],
+      "score": 0.936,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-29",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-word-order",
+        "report-word-order"
+      ],
+      "score": 0.831,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-30",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-yo",
+        "report-yo"
+      ],
+      "score": 0.953,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-31",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-consent",
+        "report-consent"
+      ],
+      "score": 0.8,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-32",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-calendar",
+        "report-due-calendar"
+      ],
+      "score": 0.954,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-33",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-webinar-date",
+        "report-due-webinar-date"
+      ],
+      "score": 0.881,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-34",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-layout-approval",
+        "report-due-layout-approval"
+      ],
+      "score": 0.963,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-35",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-base-update",
+        "report-due-base-update"
+      ],
+      "score": 0.929,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-36",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-digest-send",
+        "report-due-digest-send"
+      ],
+      "score": 0.836,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-37",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-cabinet-faq",
+        "report-due-cabinet-faq"
+      ],
+      "score": 0.877,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-38",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-digest-cat",
+        "report-cat-digest-cat"
+      ],
+      "score": 0.897,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-39",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-webinar-announce",
+        "report-cat-webinar-announce"
+      ],
+      "score": 0.938,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-40",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-stand-followup",
+        "report-cat-stand-followup"
+      ],
+      "score": 0.866,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-41",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-cabinet-news",
+        "report-cat-cabinet-news"
+      ],
+      "score": 0.964,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "frida-42",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-layouts",
+        "report-hours-layouts"
+      ],
+      "score": 0.933,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-43",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-trigger-setup",
+        "report-hours-trigger-setup"
+      ],
+      "score": 0.885,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-44",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-stats",
+        "report-hours-stats"
+      ],
+      "score": 0.949,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-45",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-send-calendar",
+        "report-hours-send-calendar"
+      ],
+      "score": 0.871,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-46",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-form-leads",
+        "report-hours-form-leads"
+      ],
+      "score": 0.861,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-47",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-webinar-report",
+        "report-hours-webinar-report"
+      ],
+      "score": 0.923,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-48",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-promo-segments",
+        "report-hours-promo-segments"
+      ],
+      "score": 0.897,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-49",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-copywriting",
+        "report-hours-copywriting"
+      ],
+      "score": 0.892,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-50",
+      "relation": "same_work",
+      "item_ids": [
+        "app-support-series",
+        "report-app-support-series"
+      ],
+      "score": 0.78,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-51",
+      "relation": "same_work",
+      "item_ids": [
+        "app-cabinet-webinar",
+        "report-app-cabinet-webinar"
+      ],
+      "score": 0.815,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-52",
+      "relation": "same_work",
+      "item_ids": [
+        "app-reactivation",
+        "report-app-reactivation"
+      ],
+      "score": 0.813,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-53",
+      "relation": "same_work",
+      "item_ids": [
+        "app-expo-banners",
+        "report-app-expo-banners"
+      ],
+      "score": 0.951,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-54",
+      "relation": "same_work",
+      "item_ids": [
+        "app-industry-base",
+        "report-app-industry-base"
+      ],
+      "score": 0.913,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-55",
+      "relation": "same_work",
+      "item_ids": [
+        "app-consult-form",
+        "report-app-consult-form"
+      ],
+      "score": 0.879,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-56",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-comm-map",
+        "calc-comm-map"
+      ],
+      "score": 0.913,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-57",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-digest-template",
+        "calc-digest-template"
+      ],
+      "score": 0.834,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-58",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-trigger-script",
+        "calc-trigger-script"
+      ],
+      "score": 0.902,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-59",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-unsubscribe",
+        "calc-unsubscribe"
+      ],
+      "score": 0.826,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-60",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-segment-desc",
+        "calc-segment-desc"
+      ],
+      "score": 0.906,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-61",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-quarter-plan",
+        "calc-quarter-plan"
+      ],
+      "score": 0.938,
+      "note": "Одинаковый номер, формулировки про одну работу.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-62",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-souvenirs-instead",
+        "report-gap-souvenirs-instead"
+      ],
+      "score": 0.682,
+      "note": "Номер один, а формулировки про разное.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-63",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-calls-instead",
+        "report-gap-calls-instead"
+      ],
+      "score": 0.53,
+      "note": "Номер один, а формулировки про разное.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-64",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-banner-instead",
+        "report-gap-banner-instead"
+      ],
+      "score": 0.621,
+      "note": "Номер один, а формулировки про разное.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-65",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-handoff",
+        "report-gap-handoff"
+      ],
+      "score": 0.727,
+      "note": "Номер один, а формулировки про разное.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-66",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-headcount",
+        "report-gap-headcount"
+      ],
+      "score": 0.569,
+      "note": "Номер один, а формулировки про разное.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-67",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-cancelled",
+        "report-gap-cancelled"
+      ],
+      "score": 0.715,
+      "note": "Номер один, а формулировки про разное.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-68",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-support",
+        "report-consult"
+      ],
+      "score": 0.77,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-69",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-support",
+        "report-lex-cabinet"
+      ],
+      "score": 0.82,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-70",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-only",
+        "report-lex-banner-souvenir"
+      ],
+      "score": 0.76,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-71",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-cabinet",
+        "report-consult"
+      ],
+      "score": 0.873,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-72",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-cabinet",
+        "report-lex-cabinet"
+      ],
+      "score": 0.784,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-73",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-layout-print",
+        "report-lex-layout-print"
+      ],
+      "score": 0.765,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-74",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-layout-print",
+        "report-lex-banner-souvenir"
+      ],
+      "score": 0.806,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-75",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-layout-print",
+        "report-extra-photo"
+      ],
+      "score": 0.753,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-76",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-china-trip",
+        "report-consult"
+      ],
+      "score": 0.802,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-77",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-calls-vendors",
+        "report-lex-calls-vendors"
+      ],
+      "score": 0.79,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-78",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-landing-reg",
+        "report-lex-landing-reg"
+      ],
+      "score": 0.757,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-79",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-utm-site",
+        "report-lex-utm-site"
+      ],
+      "score": 0.759,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-80",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-digest-leaflet",
+        "report-lex-digest-leaflet"
+      ],
+      "score": 0.754,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-81",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-banner-souvenir",
+        "report-lex-banner-souvenir"
+      ],
+      "score": 0.769,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-82",
+      "relation": "uncertain",
+      "item_ids": [
+        "app-miss-webinar-questions",
+        "report-consult"
+      ],
+      "score": 0.815,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-83",
+      "relation": "uncertain",
+      "item_ids": [
+        "app-miss-expo-upload",
+        "report-lex-offer-contract"
+      ],
+      "score": 0.758,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-84",
+      "relation": "uncertain",
+      "item_ids": [
+        "app-miss-expo-upload",
+        "report-lex-inactive"
+      ],
+      "score": 0.752,
+      "note": "Разные номера, а формулировки подозрительно похожи.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-85",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-lex-segment-guests"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-86",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-lex-analytics"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-87",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-lex-consent-photo"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-88",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-lex-offer-contract"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-89",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-lex-inactive"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-90",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-lex-tone-speech"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-91",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-banner-sources"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-92",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-december-calendar"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-93",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-unsubscribe-contact"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-94",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-segment-exceptions"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-95",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "calc-miss-reply-address"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-96",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-english-invite"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-97",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-footer-legal"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-98",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-unsubscribe-report"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть во входном документе и не нашлась в отчете.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-99",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-lex-segment-guests"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-100",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-lex-analytics"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-101",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-lex-china-trip"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-102",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-lex-consent-photo"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-103",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-lex-tone-speech"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-104",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-souvenirs"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-105",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-screen"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-106",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-partner-base"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-107",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-channel-announce"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-108",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-chinese"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "frida-109",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-dedupe"
+      ],
+      "score": 0.95,
+      "note": "Формулировка есть в отчете и не нашлась во входных документах.",
+      "field_mismatches": []
+    }
+  ]
+}
