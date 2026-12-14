@@ -1,6 +1,6 @@
 # Auditmark
 
-> **Work in progress.** Контракт слоев записан, тела модулей еще не написаны. `uv run pytest` падает с `NotImplementedError`, пока слой не готов.
+> **Work in progress.** Слои собраны в один прогон. Это показ маршрута, не промышленная приемка.
 
 Локальный аудитор отчетности. Сверяет отчет исполнителя с заявкой, калькуляцией и постановкой, находит пропущенные работы, расхождения и ошибки расчета и показывает фрагмент, на котором основано каждое замечание. Решение о приемке остается за специалистом.
 
@@ -15,6 +15,7 @@
 - `docs/SYSTEM_DESIGN.md` описывает устройство системы.
 - `docs/TECH_FLOW.md` описывает порядок вызовов и тип на каждом стыке.
 - `docs/01-dekompozitsiya.md` раскладывает ТЗ по модулям и дням.
+- `docs/frontend.md` описывает страницу показа.
 - `src/contracts.py` задает типы входов и выходов. Другой схемы объектов нет.
 - `sch/thresholds.json` хранит допуски. `sch/examples/` хранит контрольные случаи для `check` и `match`: готовые `WorkItem` и ожидаемые `Finding`, не результат прогона.
 
@@ -28,8 +29,37 @@ uv run pytest
 PYTHONPATH=src uv run python -m pipeline
 ```
 
-`uv run pytest` это приемочные тесты без карты. Пока модуль не реализован, его тест красный. Тесты больших моделей лежат в `tests/models/` и пропускаются, пока не задано `AUDITMARK_GPU=1`. `python -m pipeline` гоняет примеры из `sch/examples/` и помечает ненаписанный этап как `stub`. Боевой прогон комплекта это `pipeline.run`, он на заглушке останавливается.
+`uv run pytest` гоняет приемку без видеокарты: правила и сравнение строк. Тесты больших моделей лежат в `tests/models/` и пропускаются, пока не задано `AUDITMARK_GPU=1`.
 
-Тесты с картой запускаются командой `AUDITMARK_GPU=1 uv run pytest tests/models`. Вне pytest путь с моделью включается переменной `AUDITMARK_EMBEDDINGS=1`, без нее `match` работает на правилах и сравнении строк. Примеры с моделью гоняются так: `AUDITMARK_EMBEDDINGS=1 PYTHONPATH=src uv run python -m pipeline`.
+`python -m pipeline` вызывает `run_examples()` и печатает состояние этапов на примерах из `sch/examples/`. Прогон комплекта с записью отчета это `pipeline.run(source_dir, out_dir)`: прием файлов, извлечение, сопоставление, расчет, проверка изображений и запись JSON, CSV и HTML.
 
-Модели сопоставления перечислены в `sch/embeddings.json`, по умолчанию стоит `sergeyzh/BERTA`. Другая модель выбирается переменной `AUDITMARK_EMBEDDING_MODEL`, например `AUDITMARK_EMBEDDING_MODEL=deepvk/USER-bge-m3`. У каждой модели своя шкала баллов: косинус превращается в балл от 0 до 1 так, чтобы пороги из `sch/thresholds.json` значили одно и то же для любой модели. Шкалу для новой модели подбирает команда `uv run python -m experiments.match.calibrate <имя модели>`. Веса при первом запуске скачиваются с Hugging Face, дальше читаются из локального кэша.
+Страница показа:
+
+```bash
+uv run uvicorn web.app:app --host 127.0.0.1 --port 8080
+```
+
+Образ слушает порт 8080 внутри контейнера. Снаружи его открывают только на локальной машине:
+
+```bash
+docker build -t auditmark .
+docker run --rm -p 127.0.0.1:8080:8080 auditmark
+```
+
+Страница: `http://127.0.0.1:8080`.
+
+Тесты с картой: `AUDITMARK_GPU=1 uv run pytest tests/models`. Вне pytest путь сопоставления с моделью включается переменной `AUDITMARK_EMBEDDINGS=1`. Без нее `match` работает на правилах и сравнении строк. Примеры с моделью:
+
+```bash
+AUDITMARK_EMBEDDINGS=1 PYTHONPATH=src uv run python -m pipeline
+```
+
+Модели сопоставления перечислены в `sch/embeddings.json`, по умолчанию стоит `sergeyzh/BERTA`. Другая модель выбирается переменной `AUDITMARK_EMBEDDING_MODEL`, например `AUDITMARK_EMBEDDING_MODEL=deepvk/USER-bge-m3`. У каждой модели своя шкала: косинус переводится в балл от 0 до 1, чтобы пороги из `sch/thresholds.json` значили одно и то же.
+
+\[
+\mathrm{score} = \frac{\mathrm{cosine} - \mathrm{floor}}{\mathrm{ceiling} - \mathrm{floor}}
+\]
+
+Шкалу для новой модели подбирает `uv run python -m experiments.match.calibrate <имя модели>`. Веса при первом запуске скачиваются с Hugging Face, дальше читаются из локального кэша.
+
+Если правила не разобрали текстовую страницу калькуляции или отчета, `extract` один раз спрашивает локальную модель `qwen3:1.7b` у Ollama на `127.0.0.1:11434`. Нет ответа, страница остается без строк. Обычный pytest этот вызов не требует.
