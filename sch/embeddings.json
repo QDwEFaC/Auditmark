@@ -1,0 +1,32 @@
+{
+  "default": "sergeyzh/BERTA",
+  "models": {
+    "BAAI/bge-m3": {
+      "floor": 0.452,
+      "ceiling": 0.88
+    },
+    "Snowflake/snowflake-arctic-embed-l-v2.0": {
+      "prefix": "query: ",
+      "floor": 0.24,
+      "ceiling": 0.872
+    },
+    "deepvk/USER-bge-m3": {
+      "floor": 0.4,
+      "ceiling": 0.9
+    },
+    "deepvk/USER2-base": {
+      "floor": 0.39,
+      "ceiling": 0.87
+    },
+    "intfloat/multilingual-e5-large-instruct": {
+      "prefix": "query: ",
+      "floor": 0.822,
+      "ceiling": 0.973
+    },
+    "sergeyzh/BERTA": {
+      "prefix": "categorize: ",
+      "floor": 0.178,
+      "ceiling": 0.876
+    }
+  }
+}

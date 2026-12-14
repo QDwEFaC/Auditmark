@@ -29,3 +29,7 @@ PYTHONPATH=src uv run python -m pipeline
 ```
 
 `uv run pytest` это приемочные тесты без карты. Пока модуль не реализован, его тест красный. Тесты больших моделей лежат в `tests/models/` и пропускаются, пока не задано `AUDITMARK_GPU=1`. `python -m pipeline` гоняет примеры из `sch/examples/` и помечает ненаписанный этап как `stub`. Боевой прогон комплекта это `pipeline.run`, он на заглушке останавливается.
+
+Тесты с картой запускаются командой `AUDITMARK_GPU=1 uv run pytest tests/models`. Вне pytest путь с моделью включается переменной `AUDITMARK_EMBEDDINGS=1`, без нее `match` работает на правилах и сравнении строк. Примеры с моделью гоняются так: `AUDITMARK_EMBEDDINGS=1 PYTHONPATH=src uv run python -m pipeline`.
+
+Модели сопоставления перечислены в `sch/embeddings.json`, по умолчанию стоит `sergeyzh/BERTA`. Другая модель выбирается переменной `AUDITMARK_EMBEDDING_MODEL`, например `AUDITMARK_EMBEDDING_MODEL=deepvk/USER-bge-m3`. У каждой модели своя шкала баллов: косинус превращается в балл от 0 до 1 так, чтобы пороги из `sch/thresholds.json` значили одно и то же для любой модели. Шкалу для новой модели подбирает команда `uv run python -m experiments.match.calibrate <имя модели>`. Веса при первом запуске скачиваются с Hugging Face, дальше читаются из локального кэша.
