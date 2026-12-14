@@ -1,0 +1,2128 @@
+{
+  "date": "2026-12-14",
+  "approach": "registry",
+  "model": "sergeyzh/BERTA",
+  "command": "uv run python -m experiments.match registry",
+  "passed": 100,
+  "failed": 0,
+  "cases": [
+    {
+      "case_id": "same-work",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.656,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "different-meaning",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.444,
+      "text_score": 0.443,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-in-report",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.556,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-segments",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.864,
+      "text_score": 0.864,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-triggers",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.653,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-invite-layout",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.936,
+      "text_score": 0.936,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-digest",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.981,
+      "text_score": 0.981,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-landing",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.767,
+      "text_score": 0.767,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-webinar-china",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.858,
+      "text_score": 0.858,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-media-plan",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.829,
+      "text_score": 0.829,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-survey",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.951,
+      "text_score": 0.951,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-offer-template",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.989,
+      "text_score": 0.989,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-moderation",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.769,
+      "text_score": 0.769,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-journey",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.901,
+      "text_score": 0.901,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-support-letters",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.716,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-utm",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.982,
+      "text_score": 0.982,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-exhibition-contacts",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.811,
+      "text_score": 0.811,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-banners",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.777,
+      "text_score": 0.777,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-calls",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.891,
+      "text_score": 0.891,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-cabinet-guide",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.868,
+      "text_score": 0.868,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-open-stats",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.782,
+      "text_score": 0.782,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-topics",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.978,
+      "text_score": 0.978,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-checklist",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.737,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-mobile",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.949,
+      "text_score": 0.949,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-cases",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.859,
+      "text_score": 0.859,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-welcome",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.618,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-rubric",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.954,
+      "text_score": 0.954,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-ab-test",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.758,
+      "text_score": 0.758,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-dormant",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.771,
+      "text_score": 0.771,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-tone",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.915,
+      "text_score": 0.915,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-word-order",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.985,
+      "text_score": 0.985,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-yo",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-para-consent",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.667,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-calendar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-webinar-date",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-layout-approval",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-base-update",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-digest-send",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.899,
+      "text_score": 0.899,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-deadline-cabinet-faq",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.963,
+      "text_score": 0.963,
+      "field_mismatches": [
+        "deadline_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-digest-cat",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.903,
+      "text_score": 0.903,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-webinar-announce",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-stand-followup",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.935,
+      "text_score": 0.935,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-category-cabinet-news",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [
+        "category_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-layouts",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-trigger-setup",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.905,
+      "text_score": 0.905,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-stats",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-send-calendar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.743,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-form-leads",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.991,
+      "text_score": 0.991,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-webinar-report",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.997,
+      "text_score": 0.997,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-promo-segments",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.913,
+      "text_score": 0.913,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-hours-copywriting",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-support-series",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.909,
+      "text_score": 0.778,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-cabinet-webinar",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.898,
+      "text_score": 0.898,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-reactivation",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.719,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-expo-banners",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-industry-base",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.879,
+      "text_score": 0.879,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-app-consult-form",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.928,
+      "text_score": 0.928,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-comm-map",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-digest-template",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.75,
+      "text_score": 0.708,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-trigger-script",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-unsubscribe",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 0.803,
+      "text_score": 0.803,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-segment-desc",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "same-calc-quarter-plan",
+      "expect_relation": "same_work",
+      "relation": "same_work",
+      "score": 1.0,
+      "text_score": 1.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-cabinet",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.514,
+      "text_score": 0.514,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-layout-print",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.45,
+      "text_score": 0.45,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-segment-guests",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.346,
+      "text_score": 0.346,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-analytics",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.448,
+      "text_score": 0.448,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-china-trip",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.373,
+      "text_score": 0.373,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-consent-photo",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.392,
+      "text_score": 0.392,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-calls-vendors",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.359,
+      "text_score": 0.359,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-offer-contract",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.493,
+      "text_score": 0.493,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-landing-reg",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.437,
+      "text_score": 0.437,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-inactive",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.557,
+      "text_score": 0.557,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-tone-speech",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.386,
+      "text_score": 0.386,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-utm-site",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.569,
+      "text_score": 0.569,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-digest-leaflet",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.48,
+      "text_score": 0.48,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-lex-banner-souvenir",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.584,
+      "text_score": 0.584,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-souvenirs-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.292,
+      "text_score": 0.292,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-calls-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.0,
+      "text_score": 0.0,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-banner-instead",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.334,
+      "text_score": 0.334,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-handoff",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.355,
+      "text_score": 0.355,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-headcount",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.232,
+      "text_score": 0.232,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "uncertain-gap-cancelled",
+      "expect_relation": "uncertain",
+      "relation": "uncertain",
+      "score": 0.305,
+      "text_score": 0.305,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-banner-sources",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.636,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-december-calendar",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.5,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-unsubscribe-contact",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.556,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-webinar-questions",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.5,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-segment-exceptions",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.556,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-reply-address",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.75,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-english-invite",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.333,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-footer-legal",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.778,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-expo-upload",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.6,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "missing-unsubscribe-report",
+      "expect_relation": "missing_in_report",
+      "relation": "missing_in_report",
+      "score": 0.75,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-souvenirs",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.75,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-screen",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.778,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-partner-base",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.714,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-channel-announce",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.556,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-photo",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.556,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-chinese",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.5,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    },
+    {
+      "case_id": "extra-dedupe",
+      "expect_relation": "extra_in_report",
+      "relation": "extra_in_report",
+      "score": 0.6,
+      "text_score": null,
+      "field_mismatches": [],
+      "ok": true
+    }
+  ],
+  "alignments": [
+    {
+      "alignment_id": "same_work:app-support-series+report-app-support-series",
+      "relation": "same_work",
+      "item_ids": [
+        "app-support-series",
+        "report-app-support-series"
+      ],
+      "score": 0.909,
+      "note": "Совпадает номер задачи 10.1",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:app-cabinet-webinar+report-app-cabinet-webinar",
+      "relation": "same_work",
+      "item_ids": [
+        "app-cabinet-webinar",
+        "report-app-cabinet-webinar"
+      ],
+      "score": 0.898,
+      "note": "Совпадает номер задачи 10.2",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:app-reactivation+report-app-reactivation",
+      "relation": "same_work",
+      "item_ids": [
+        "app-reactivation",
+        "report-app-reactivation"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 10.3",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:app-expo-banners+report-app-expo-banners",
+      "relation": "same_work",
+      "item_ids": [
+        "app-expo-banners",
+        "report-app-expo-banners"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 10.4",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:app-industry-base+report-app-industry-base",
+      "relation": "same_work",
+      "item_ids": [
+        "app-industry-base",
+        "report-app-industry-base"
+      ],
+      "score": 0.879,
+      "note": "Совпадает номер задачи 10.5",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:app-consult-form+report-app-consult-form",
+      "relation": "same_work",
+      "item_ids": [
+        "app-consult-form",
+        "report-app-consult-form"
+      ],
+      "score": 0.928,
+      "note": "Совпадает номер задачи 10.6",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-maps+report-maps",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-maps",
+        "report-maps"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 3.2",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-segments+report-segments",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-segments",
+        "report-segments"
+      ],
+      "score": 0.864,
+      "note": "Совпадает номер задачи 6.1",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-triggers+report-triggers",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-triggers",
+        "report-triggers"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 6.2",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-invite-layout+report-invite-layout",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-invite-layout",
+        "report-invite-layout"
+      ],
+      "score": 0.936,
+      "note": "Совпадает номер задачи 6.3",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-digest+report-digest",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-digest",
+        "report-digest"
+      ],
+      "score": 0.981,
+      "note": "Совпадает номер задачи 6.4",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-landing+report-landing",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-landing",
+        "report-landing"
+      ],
+      "score": 0.767,
+      "note": "Совпадает номер задачи 6.5",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-webinar-china+report-webinar-china",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-webinar-china",
+        "report-webinar-china"
+      ],
+      "score": 0.858,
+      "note": "Совпадает номер задачи 6.6",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-media-plan+report-media-plan",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-media-plan",
+        "report-media-plan"
+      ],
+      "score": 0.829,
+      "note": "Совпадает номер задачи 6.7",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-survey+report-survey",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-survey",
+        "report-survey"
+      ],
+      "score": 0.951,
+      "note": "Совпадает номер задачи 6.8",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-offer-template+report-offer-template",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-offer-template",
+        "report-offer-template"
+      ],
+      "score": 0.989,
+      "note": "Совпадает номер задачи 6.9",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-moderation+report-moderation",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-moderation",
+        "report-moderation"
+      ],
+      "score": 0.769,
+      "note": "Совпадает номер задачи 6.10",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-journey+report-journey",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-journey",
+        "report-journey"
+      ],
+      "score": 0.901,
+      "note": "Совпадает номер задачи 6.11",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-support-letters+report-support-letters",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-support-letters",
+        "report-support-letters"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 6.12",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-utm+report-utm",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-utm",
+        "report-utm"
+      ],
+      "score": 0.982,
+      "note": "Совпадает номер задачи 6.13",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-exhibition-contacts+report-exhibition-contacts",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-exhibition-contacts",
+        "report-exhibition-contacts"
+      ],
+      "score": 0.811,
+      "note": "Совпадает номер задачи 6.14",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-banners+report-banners",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-banners",
+        "report-banners"
+      ],
+      "score": 0.777,
+      "note": "Совпадает номер задачи 6.15",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-calls+report-calls",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calls",
+        "report-calls"
+      ],
+      "score": 0.891,
+      "note": "Совпадает номер задачи 6.16",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-cabinet-guide+report-cabinet-guide",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cabinet-guide",
+        "report-cabinet-guide"
+      ],
+      "score": 0.868,
+      "note": "Совпадает номер задачи 6.17",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-open-stats+report-open-stats",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-open-stats",
+        "report-open-stats"
+      ],
+      "score": 0.782,
+      "note": "Совпадает номер задачи 6.18",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-topics+report-topics",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-topics",
+        "report-topics"
+      ],
+      "score": 0.978,
+      "note": "Совпадает номер задачи 6.19",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-checklist+report-checklist",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-checklist",
+        "report-checklist"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 6.20",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-mobile+report-mobile",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-mobile",
+        "report-mobile"
+      ],
+      "score": 0.949,
+      "note": "Совпадает номер задачи 6.21",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-cases+report-cases",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cases",
+        "report-cases"
+      ],
+      "score": 0.859,
+      "note": "Совпадает номер задачи 6.22",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-welcome+report-welcome",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-welcome",
+        "report-welcome"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 6.23",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-rubric+report-rubric",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-rubric",
+        "report-rubric"
+      ],
+      "score": 0.954,
+      "note": "Совпадает номер задачи 6.24",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-ab-test+report-ab-test",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-ab-test",
+        "report-ab-test"
+      ],
+      "score": 0.758,
+      "note": "Совпадает номер задачи 6.25",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-dormant+report-dormant",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-dormant",
+        "report-dormant"
+      ],
+      "score": 0.771,
+      "note": "Совпадает номер задачи 6.26",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-tone+report-tone",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-tone",
+        "report-tone"
+      ],
+      "score": 0.915,
+      "note": "Совпадает номер задачи 6.27",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-word-order+report-word-order",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-word-order",
+        "report-word-order"
+      ],
+      "score": 0.985,
+      "note": "Совпадает номер задачи 6.28",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-yo+report-yo",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-yo",
+        "report-yo"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 6.29",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-consent+report-consent",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-consent",
+        "report-consent"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 6.30",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-due-calendar+report-due-calendar",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-calendar",
+        "report-due-calendar"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Подготовка календаря отправок на ноябрь»: срок 30 ноября 2025 г. в specification, 28.11.2025 в report",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-due-webinar-date+report-due-webinar-date",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-webinar-date",
+        "report-due-webinar-date"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Проведение вебинара для экспортеров»: срок 12.11.2025 в specification, 19.11.2025 в report",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-due-layout-approval+report-due-layout-approval",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-layout-approval",
+        "report-due-layout-approval"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Согласование макета ежемесячной рассылки»: срок 05.11.2025 в specification, 11.11.2025 в report",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-due-base-update+report-due-base-update",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-base-update",
+        "report-due-base-update"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Актуализация базы подписчиков»: срок до 10 ноября 2025 в specification, 18.11.2025 в report",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-due-digest-send+report-due-digest-send",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-digest-send",
+        "report-due-digest-send"
+      ],
+      "score": 0.899,
+      "note": "Одна работа «Отправка дайджеста мер поддержки»: срок 20.11.2025 в specification, 27.11.2025 в report",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-due-cabinet-faq+report-due-cabinet-faq",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-due-cabinet-faq",
+        "report-due-cabinet-faq"
+      ],
+      "score": 0.963,
+      "note": "Одна работа «Публикация ответов на частые вопросы в личном кабинете»: срок 15.11.2025 в specification, 02.12.2025 в report",
+      "field_mismatches": [
+        "deadline_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-cat-digest-cat+report-cat-digest-cat",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-digest-cat",
+        "report-cat-digest-cat"
+      ],
+      "score": 0.903,
+      "note": "Одна работа «Подготовка ежемесячного дайджеста»: категория Рассылки в specification, Коммуникации в report",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-cat-webinar-announce+report-cat-webinar-announce",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-webinar-announce",
+        "report-cat-webinar-announce"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Анонс вебинара в рассылке подписчикам»: категория Рассылки в specification, Мероприятия в report",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-cat-stand-followup+report-cat-stand-followup",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-stand-followup",
+        "report-cat-stand-followup"
+      ],
+      "score": 0.935,
+      "note": "Одна работа «Письмо участникам после выставки»: категория Мероприятия в specification, Рассылки в report",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-cat-cabinet-news+report-cat-cabinet-news",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-cat-cabinet-news",
+        "report-cat-cabinet-news"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Новость о личном кабинете в дайджесте»: категория Личный кабинет в specification, Рассылки в report",
+      "field_mismatches": [
+        "category_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-calc-comm-map+calc-comm-map",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-comm-map",
+        "calc-comm-map"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 11.1",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-calc-digest-template+calc-digest-template",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-digest-template",
+        "calc-digest-template"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 11.2",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-calc-trigger-script+calc-trigger-script",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-trigger-script",
+        "calc-trigger-script"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 11.3",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-calc-unsubscribe+calc-unsubscribe",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-unsubscribe",
+        "calc-unsubscribe"
+      ],
+      "score": 0.803,
+      "note": "Совпадает номер задачи 11.4",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-calc-segment-desc+calc-segment-desc",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-segment-desc",
+        "calc-segment-desc"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 11.5",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-calc-quarter-plan+calc-quarter-plan",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-calc-quarter-plan",
+        "calc-quarter-plan"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 11.6",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-gap-souvenirs-instead+report-gap-souvenirs-instead",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-souvenirs-instead",
+        "report-gap-souvenirs-instead"
+      ],
+      "score": 0.292,
+      "note": "Постановка и результат расходятся по смыслу: «Разработать карту коммуникаций с дистрибьюторами» и «Закуплены сувениры для рассылки партнерам»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-gap-calls-instead+report-gap-calls-instead",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-calls-instead",
+        "report-gap-calls-instead"
+      ],
+      "score": 0.0,
+      "note": "Постановка и результат расходятся по смыслу: «Настроить триггерные письма новым подписчикам» и «Выполнен разовый обзвон холодной базы»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-gap-banner-instead+report-gap-banner-instead",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-banner-instead",
+        "report-gap-banner-instead"
+      ],
+      "score": 0.334,
+      "note": "Постановка и результат расходятся по смыслу: «Сверстать письмо-приглашение на вебинар» и «Куплен баннер площадки вместо рассылки приглашений»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-gap-handoff+report-gap-handoff",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-handoff",
+        "report-gap-handoff"
+      ],
+      "score": 0.355,
+      "note": "Постановка и результат расходятся по смыслу: «Сегментировать базу подписчиков по интересу» и «База подписчиков передана подрядчику без разбивки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-gap-headcount+report-gap-headcount",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-headcount",
+        "report-gap-headcount"
+      ],
+      "score": 0.232,
+      "note": "Постановка и результат расходятся по смыслу: «Собрать статистику открытий рассылки» и «В отчете указана только численность базы»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-gap-cancelled+report-gap-cancelled",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-gap-cancelled",
+        "report-gap-cancelled"
+      ],
+      "score": 0.305,
+      "note": "Постановка и результат расходятся по смыслу: «Провести вебинар по мерам поддержки» и «Вебинар отменен, опубликован короткий пост»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-layouts+report-hours-layouts",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-layouts",
+        "report-hours-layouts"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 9.1",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-trigger-setup+report-hours-trigger-setup",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-trigger-setup",
+        "report-hours-trigger-setup"
+      ],
+      "score": 0.905,
+      "note": "Совпадает номер задачи 9.2",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-stats+report-hours-stats",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-stats",
+        "report-hours-stats"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 9.3",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-send-calendar+report-hours-send-calendar",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-send-calendar",
+        "report-hours-send-calendar"
+      ],
+      "score": 0.75,
+      "note": "Совпадает номер задачи 9.4",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-form-leads+report-hours-form-leads",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-form-leads",
+        "report-hours-form-leads"
+      ],
+      "score": 0.991,
+      "note": "Совпадает номер задачи 9.5",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-webinar-report+report-hours-webinar-report",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-webinar-report",
+        "report-hours-webinar-report"
+      ],
+      "score": 0.997,
+      "note": "Совпадает номер задачи 9.6",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-promo-segments+report-hours-promo-segments",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-promo-segments",
+        "report-hours-promo-segments"
+      ],
+      "score": 0.913,
+      "note": "Совпадает номер задачи 9.7",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:calc-hours-copywriting+report-hours-copywriting",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-hours-copywriting",
+        "report-hours-copywriting"
+      ],
+      "score": 1.0,
+      "note": "Совпадает номер задачи 9.8",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "same_work:spec-gap-calls-instead+report-hours-trigger-setup",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-gap-calls-instead",
+        "report-hours-trigger-setup"
+      ],
+      "score": 1.0,
+      "note": "Одна работа «Настроить триггерные письма новым подписчикам»: номер 14.2 в specification, 9.2 в report",
+      "field_mismatches": [
+        "id_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:spec-gap-calls-instead+calc-hours-trigger-setup",
+      "relation": "same_work",
+      "item_ids": [
+        "spec-gap-calls-instead",
+        "calc-hours-trigger-setup"
+      ],
+      "score": 0.987,
+      "note": "Одна работа «Настроить триггерные письма новым подписчикам»: номер 14.2 в specification, 9.2 в calculation",
+      "field_mismatches": [
+        "id_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "same_work:calc-segment-desc+report-segments",
+      "relation": "same_work",
+      "item_ids": [
+        "calc-segment-desc",
+        "report-segments"
+      ],
+      "score": 0.905,
+      "note": "Одна работа «Сегменты подписной базы»: номер 11.5 в calculation, 6.1 в report",
+      "field_mismatches": [
+        "id_mismatch"
+      ]
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-banner-souvenir+report-lex-banner-souvenir",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-banner-souvenir",
+        "report-lex-banner-souvenir"
+      ],
+      "score": 0.584,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.14 и 13.14 на одном месте: «Креатив баннера для письма» и «Макет сувенира с символикой рассылки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-utm-site+report-lex-utm-site",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-utm-site",
+        "report-lex-utm-site"
+      ],
+      "score": 0.569,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.12 и 13.12 на одном месте: «UTM-метки ссылок в рассылке» и «UTM-метки баннеров на сайте выставки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-inactive+report-lex-inactive",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-inactive",
+        "report-lex-inactive"
+      ],
+      "score": 0.557,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.10 и 13.10 на одном месте: «Реактивация неактивной подписной базы» и «Удаление неактивных контактов из базы стенда»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-cabinet+report-lex-cabinet",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-cabinet",
+        "report-lex-cabinet"
+      ],
+      "score": 0.514,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.1 и 13.1 на одном месте: «Техническая поддержка личного кабинета экспортера» и «Консультация по личному кабинету на стенде выставки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-offer-contract+report-lex-offer-contract",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-offer-contract",
+        "report-lex-offer-contract"
+      ],
+      "score": 0.493,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.8 и 13.8 на одном месте: «Шаблон коммерческого предложения в письме» и «Шаблон договора с площадкой выставки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-digest-leaflet+report-lex-digest-leaflet",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-digest-leaflet",
+        "report-lex-digest-leaflet"
+      ],
+      "score": 0.48,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.13 и 13.13 на одном месте: «Дайджест мер поддержки для подписчиков» и «Памятка по мерам поддержки для раздачи на стенде»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-layout-print+report-lex-layout-print",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-layout-print",
+        "report-lex-layout-print"
+      ],
+      "score": 0.45,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.2 и 13.2 на одном месте: «Верстка макета ежемесячной рассылки» и «Печать макетов листовок для раздачи на выставке»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-analytics+report-lex-analytics",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-analytics",
+        "report-lex-analytics"
+      ],
+      "score": 0.448,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.4 и 13.4 на одном месте: «Аналитика открытий и кликов рассылки» и «Аналитика прохода посетителей через стенд»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-landing-reg+report-lex-landing-reg",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-landing-reg",
+        "report-lex-landing-reg"
+      ],
+      "score": 0.437,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.9 и 13.9 на одном месте: «Посадочная страница акции для подписчиков» и «Страница регистрации посетителей выставки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-consent-photo+report-lex-consent-photo",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-consent-photo",
+        "report-lex-consent-photo"
+      ],
+      "score": 0.392,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.6 и 13.6 на одном месте: «Согласие подписчика на рассылку» и «Согласие участника на фотосъемку стенда»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-tone-speech+report-lex-tone-speech",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-tone-speech",
+        "report-lex-tone-speech"
+      ],
+      "score": 0.386,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.11 и 13.11 на одном месте: «Тон писем от лица Центра» и «Тон выступления для открытия стенда»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-china-trip+report-lex-china-trip",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-china-trip",
+        "report-lex-china-trip"
+      ],
+      "score": 0.373,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.5 и 13.5 на одном месте: «Вебинар по мерам поддержки экспортеров» и «Командировка на выставку мер поддержки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-calls-vendors+report-lex-calls-vendors",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-calls-vendors",
+        "report-lex-calls-vendors"
+      ],
+      "score": 0.359,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.7 и 13.7 на одном месте: «Обзвон зарегистрированных на вебинар» и «Обзвон подрядчиков монтажа стенда»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-lex-segment-guests+report-lex-segment-guests",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-lex-segment-guests",
+        "report-lex-segment-guests"
+      ],
+      "score": 0.346,
+      "note": "Разделы 12 и 13 идут параллельно, задачи 12.3 и 13.3 на одном месте: «Сегмент подписчиков, открывавших письма» и «Сегмент гостей, посетивших стенд»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "uncertain:spec-support+report-consult",
+      "relation": "uncertain",
+      "item_ids": [
+        "spec-support",
+        "report-consult"
+      ],
+      "score": 0.444,
+      "note": "Похожие названия у задач 4.1 и 7.2: «Техническая поддержка личного кабинета» и «Консультация экспортеров по личному кабинету на выставке»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:app-miss-webinar-questions",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "app-miss-webinar-questions"
+      ],
+      "score": 0.5,
+      "note": "В отчете нет работы «Собрать вопросы экспортеров к следующему вебинару» (задача 15.4)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:app-miss-expo-upload",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "app-miss-expo-upload"
+      ],
+      "score": 0.6,
+      "note": "В отчете нет работы «Загрузить контакты с выставки в подписную базу» (задача 15.9)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-only",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-only"
+      ],
+      "score": 0.556,
+      "note": "В отчете нет работы «Передать заказчику исходные макеты рассылки» (задача 5.4)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-calc-comm-map+calc-comm-map",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-calc-comm-map",
+        "calc-comm-map"
+      ],
+      "score": 0.75,
+      "note": "В отчете нет работы «Разработка карты коммуникаций с участниками рассылки» (задача 11.1)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-calc-digest-template+calc-digest-template",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-calc-digest-template",
+        "calc-digest-template"
+      ],
+      "score": 0.333,
+      "note": "В отчете нет работы «Верстка шаблона дайджеста» (задача 11.2)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-calc-trigger-script+calc-trigger-script",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-calc-trigger-script",
+        "calc-trigger-script"
+      ],
+      "score": 0.714,
+      "note": "В отчете нет работы «Сценарий триггерной цепочки писем» (задача 11.3)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-calc-unsubscribe+calc-unsubscribe",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-calc-unsubscribe",
+        "calc-unsubscribe"
+      ],
+      "score": 0.429,
+      "note": "В отчете нет работы «Регламент обработки отписок» (задача 11.4)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-calc-quarter-plan+calc-quarter-plan",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-calc-quarter-plan",
+        "calc-quarter-plan"
+      ],
+      "score": 0.714,
+      "note": "В отчете нет работы «План рассылок на квартал» (задача 11.6)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-banner-sources",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-banner-sources"
+      ],
+      "score": 0.636,
+      "note": "В отчете нет работы «Передать заказчику исходники баннеров рассылки» (задача 15.1)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-december-calendar",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-december-calendar"
+      ],
+      "score": 0.5,
+      "note": "В отчете нет работы «Согласовать календарь отправок на декабрь» (задача 15.2)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-unsubscribe-contact",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-unsubscribe-contact"
+      ],
+      "score": 0.556,
+      "note": "В отчете нет работы «Подготовить письмо о смене контакта для отписок» (задача 15.3)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-segment-exceptions",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-segment-exceptions"
+      ],
+      "score": 0.556,
+      "note": "В отчете нет работы «Описать исключения из сегмента регулярной рассылки» (задача 15.5)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-english-invite",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-english-invite"
+      ],
+      "score": 0.333,
+      "note": "В отчете нет работы «Подготовить английскую версию приглашения на вебинар» (задача 15.7)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-footer-legal",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-footer-legal"
+      ],
+      "score": 0.778,
+      "note": "В отчете нет работы «Сверить юридические формулировки в футере письма» (задача 15.8)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:spec-miss-unsubscribe-report",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "spec-miss-unsubscribe-report"
+      ],
+      "score": 0.75,
+      "note": "В отчете нет работы «Сформировать отчет по отпискам за ноябрь» (задача 15.10)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "missing_in_report:calc-miss-reply-address",
+      "relation": "missing_in_report",
+      "item_ids": [
+        "calc-miss-reply-address"
+      ],
+      "score": 0.75,
+      "note": "В отчете нет работы «Настроить адрес для ответов на рассылку» (задача 15.6)",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-souvenirs",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-souvenirs"
+      ],
+      "score": 0.75,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «Закуплены сувениры для вложения в рассылку партнерам»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-screen",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-screen"
+      ],
+      "score": 0.778,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «Арендован дополнительный экран на стенде»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-partner-base",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-partner-base"
+      ],
+      "score": 0.714,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «Отправлена рассылка по базе соисполнителя»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-channel-announce",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-channel-announce"
+      ],
+      "score": 0.556,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «Опубликован анонс вебинара в канале площадки»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-photo",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-photo"
+      ],
+      "score": 0.556,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «Проведена фотосъемка стенда для письма подписчикам»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-chinese",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-chinese"
+      ],
+      "score": 0.5,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «Дайджест мер поддержки переведен на китайский язык»",
+      "field_mismatches": []
+    },
+    {
+      "alignment_id": "extra_in_report:report-extra-dedupe",
+      "relation": "extra_in_report",
+      "item_ids": [
+        "report-extra-dedupe"
+      ],
+      "score": 0.6,
+      "note": "В отчете работа, которой нет в заявке, калькуляции и постановке: «После выставки вручную удалены дубли контактов»",
+      "field_mismatches": []
+    }
+  ]
+}
