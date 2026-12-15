@@ -1,12 +1,15 @@
 """Сквозной прогон: каталог комплекта проходит все слои и попадает в отчет."""
 
 import json
+from pathlib import Path
 
 from contracts import Alignment, Finding, Package, WorkItem
 from eval import compare
-from pipeline import run
+from pipeline import main, run
 
 from helpers import CALC_TEXT, REPORT_TEXT, SPEC_TEXT, solid, validate, write_png
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "sch" / "examples" / "package"
 
 
 def build_package(root):
@@ -51,17 +54,17 @@ def test_package_passes_every_layer(tmp_path):
     for finding in result["findings"]:
         validate(finding, Finding)
 
-    task_ids = {
-        item["task_number"]: item["item_id"]
+    task_ids = [
+        item["item_id"]
         for item in result["work_items"]
         if item.get("task_number") == "3.2"
-    }
+    ]
     assert len(task_ids) >= 2
     linked = [
         alignment
         for alignment in result["alignments"]
         if alignment["relation"] == "same_work"
-        and set(task_ids.values()) <= set(alignment["item_ids"])
+        and set(task_ids) <= set(alignment["item_ids"])
     ]
     assert linked
 
@@ -126,6 +129,46 @@ def test_package_passes_every_layer(tmp_path):
     assert "30000" in html
     csv_text = (out / "findings.csv").read_text(encoding="utf-8")
     assert "cost_not_hours_times_rate" in csv_text
+
+
+def test_example_package_is_the_cli_stand(tmp_path, capsys):
+    main([str(EXAMPLE), str(tmp_path)])
+    text = capsys.readouterr().out
+    assert "Комплект: demo" in text
+    assert "cost_not_hours_times_rate" in text
+    assert "image_duplicate" in text
+    report = json.loads((tmp_path / "findings.json").read_text(encoding="utf-8"))
+    assert any(item["type"] == "cost_not_hours_times_rate" for item in report)
+    assert (tmp_path / "findings.html").is_file()
+    assert (tmp_path / "findings.csv").is_file()
+
+
+def test_cli_passes_calc_context_from_the_package(tmp_path, monkeypatch):
+    import pipeline
+
+    source = tmp_path / "pkg"
+    out = tmp_path / "out"
+    source.mkdir()
+    context = {"expense_scopes": [], "expense_proofs": [], "total_pairs": []}
+    (source / "calc_context.json").write_text(
+        json.dumps(context, ensure_ascii=False), encoding="utf-8"
+    )
+    seen = {}
+
+    def fake_run(source_dir, out_dir=None, calc_context=None):
+        seen["source"] = Path(source_dir)
+        seen["out"] = Path(out_dir)
+        seen["context"] = calc_context
+        return {
+            "package": {"package_id": "pkg", "documents": []},
+            "work_items": [],
+            "alignments": [],
+            "findings": [],
+        }
+
+    monkeypatch.setattr(pipeline, "run", fake_run)
+    main([str(source), str(out)])
+    assert seen == {"source": source, "out": out, "context": context}
 
 
 def test_pipeline_passes_calc_context(tmp_path, monkeypatch):

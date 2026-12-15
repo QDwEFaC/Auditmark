@@ -4,12 +4,17 @@
 Локальный прогон без обязательной отправки документов наружу. Смысл проверок задают соседние модули.
 Владелец: тимлид.
 
-Недостающий этап в прогоне примеров помечается как stub и не роняет остальные.
-Запуск из корня проекта: PYTHONPATH=src uv run python -m pipeline
+Команда из корня проекта прогоняет комплект, а не диагностику заглушек:
+PYTHONPATH=src uv run python -m pipeline
+Без аргументов берется sch/examples/package, отчет пишется в каталог out.
+Свои пути: python -m pipeline каталог_комплекта каталог_отчета.
+Файл calc_context.json рядом с манифестом передается в расчет.
+run_examples остается проверкой готовых JSON и в отчет ничего не пишет.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -183,8 +188,39 @@ def run(
     }
 
 
-def main() -> None:
-    print(json.dumps(run_examples(), ensure_ascii=False, indent=2))
+def _calc_context(source_dir: Path) -> CalcContext | None:
+    path = Path(source_dir) / "calc_context.json"
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _print_run(result: RunResult, out_dir: Path) -> None:
+    findings = result["findings"]
+    lines = [
+        f"Комплект: {result['package']['package_id']}",
+        f"Документов: {len(result['package']['documents'])}",
+        f"Работ: {len(result['work_items'])}",
+        f"Связей: {len(result['alignments'])}",
+        f"Замечаний: {len(findings)}",
+        f"Отчет: {Path(out_dir) / 'findings.html'}",
+        "",
+    ]
+    for finding in findings:
+        line = f"{finding['type']}\t{finding['severity']}\t{finding['summary']}"
+        if finding["expected"] is not None or finding["actual"] is not None:
+            line += f"\t{finding['expected']} -> {finding['actual']}"
+        lines.append(line)
+    print("\n".join(lines))
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Прогон одного комплекта Auditmark.")
+    parser.add_argument("source_dir", nargs="?", type=Path, default=EXAMPLES / "package")
+    parser.add_argument("out_dir", nargs="?", type=Path, default=ROOT / "out")
+    args = parser.parse_args(argv)
+    result = run(args.source_dir, args.out_dir, calc_context=_calc_context(args.source_dir))
+    _print_run(result, args.out_dir)
 
 
 if __name__ == "__main__":

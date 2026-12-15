@@ -1,0 +1,30 @@
+{
+  "package_id": "demo",
+  "documents": [
+    {
+      "document_id": "calculation",
+      "role": "calculation",
+      "path": "calculation.txt"
+    },
+    {
+      "document_id": "specification",
+      "role": "specification",
+      "path": "specification.txt"
+    },
+    {
+      "document_id": "report",
+      "role": "report",
+      "path": "report.txt"
+    },
+    {
+      "document_id": "shot-a",
+      "role": "evidence",
+      "path": "shot-a.png"
+    },
+    {
+      "document_id": "shot-b",
+      "role": "evidence",
+      "path": "shot-b.png"
+    }
+  ]
+}

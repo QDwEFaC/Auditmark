@@ -17,13 +17,13 @@ def run(
 ) -> RunResult
 ```
 
-Прогон примеров нужен, пока слои еще заглушки. Он читает JSON из `sch/examples/`, ловит `NotImplementedError` и помечает этап строкой `"stub"`. В список замечаний специалиста он ничего не пишет.
+Прогон примеров читает готовые JSON из `sch/examples/`, ловит `NotImplementedError` и помечает этап строкой `"stub"`. В список замечаний специалиста он ничего не пишет. Команда его не вызывает.
 
 ```python
 def run_examples() -> dict
 ```
 
-Запуск из корня проекта: `PYTHONPATH=src uv run python -m pipeline`. Эта команда вызывает `run_examples`, а не `run`.
+Запуск из корня проекта: `PYTHONPATH=src uv run python -m pipeline`. Команда вызывает `run` для каталога `sch/examples/package` и пишет отчет в `out`. Свои пути: `python -m pipeline каталог_комплекта каталог_отчета`. Если в каталоге комплекта есть `calc_context.json`, команда передает его третьим аргументом `run`.
 
 ## Боевой прогон
 

@@ -538,6 +538,44 @@ def test_links_do_not_depend_on_document_order():
     assert FieldMismatch.ID in linked(alignments, "same_work", "akt-1", "fin-1")[0]["field_mismatches"]
 
 
+# Правило: преамбула, шапка бланка, название контрагента и строка счета не связываются с работой калькуляции по общей цифре номера и заполненным часам.
+# Пункт ТЗ: "Этап 2. Сопоставление документов" связывает одну работу в заявке, калькуляции, постановке и итоговом отчете, в том числе при разной формулировке. Акт и счет в этот перечень не входят. Разная формулировка одной работы не превращает общий короткий номер в связь несвязанных строк.
+# Ожидание: akt-1, akt-2, fin-1, fin-2 и inv-1 отсутствуют в alignments.
+def test_preamble_party_and_invoice_line_stay_out_of_alignments():
+    calc = work(
+        "calc-1", "calculation", task_number="1",
+        title="Ежемесячная оплата сервиса рассылок",
+    )
+    preamble = work(
+        "akt-1", "Акт_сдачи_приемки_ноябрь-2025", task_number="1",
+        title='1. В соответствии с условиями Договора от "11" июля 2025 г.',
+        labor_hours=1,
+    )
+    director = work(
+        "akt-2", "Акт_сдачи_приемки_ноябрь-2025", task_number="2",
+        title="генерального директора, действующего на основании доверенности",
+        labor_hours=1,
+    )
+    party = work(
+        "fin-1", "Финансовый-отчет_CRM-за-ноябрь", task_number="1",
+        title="Штатные сотрудники", labor_hours=1,
+    )
+    brand = work(
+        "fin-2", "Финансовый-отчет_CRM-за-ноябрь", task_number="2",
+        title="MindBox", labor_hours=1,
+    )
+    invoice = work(
+        "inv-1", "Счет-на-оплату-от-10-ноября-2025-г", task_number="1",
+        title="Оказание услуг по Договору от 11.07.2025 г. № К25-174 на оказание услуг по CRM",
+        labor_hours=1,
+    )
+
+    alignments = match([calc, preamble, director, party, brand, invoice])
+    mentioned = {item_id for alignment in alignments for item_id in alignment["item_ids"]}
+
+    assert mentioned.isdisjoint({"akt-1", "akt-2", "fin-1", "fin-2", "inv-1"})
+
+
 def test_model_flag_without_the_package_names_the_fix(monkeypatch):
     monkeypatch.setenv("AUDITMARK_EMBEDDINGS", "1")
     monkeypatch.setitem(sys.modules, "sentence_transformers", None)

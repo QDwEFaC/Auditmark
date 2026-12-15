@@ -110,6 +110,39 @@ def test_finds_duplicate_and_near_duplicate_images_in_pdfs(tmp_path):
     assert locations == {"report-a": (2, 1), "report-b": (1, 1)}
     validate(exact_match, Finding)
 
+def _one_pdf(path, images):
+    images[0].save(path, format="PDF", save_all=True, append_images=images[1:])
+
+
+# Правило: значок, печать и повтор блока внутри одного файла не являются повторным использованием подтверждения.
+# Пункт ТЗ: "Дополнительные направления. Проверка подтверждающих изображений": одинаковые и почти одинаковые изображения и повторное использование одного подтверждения. Подтверждение здесь отдельный материал, а не служебная картинка бланка.
+# Ожидание: внутри каждого из трех PDF нет image_duplicate. Два разных файла с одной картинкой по-прежнему дают замечание в старых тестах.
+def test_repeated_mark_inside_one_file_is_not_a_duplicate(tmp_path):
+    icon = Image.new("RGB", (8, 8), (20, 40, 180))
+    stamp = Image.new("RGB", (80, 40), (255, 255, 255))
+    stamp.putpixel((4, 4), (20, 20, 80))
+    stamp.putpixel((5, 5), (20, 20, 80))
+    block = Image.new("RGB", (40, 24), (30, 30, 30))
+
+    documents = []
+    for document_id, frames in (
+        ("icon", [icon, icon]),
+        ("stamp", [stamp, stamp]),
+        ("block", [block, block]),
+    ):
+        pdf_path = tmp_path / f"{document_id}.pdf"
+        _one_pdf(pdf_path, frames)
+        documents.append({
+            "document_id": document_id,
+            "role": "evidence",
+            "path": str(pdf_path),
+            "pages": [],
+        })
+
+    findings = check_images({"package_id": "form-marks", "documents": documents})
+    assert [finding for finding in findings if finding["type"] == "image_duplicate"] == []
+
+
 def test_ignores_broken_pdf_and_checks_other_images(tmp_path, thresholds):
     image_a = tmp_path / "image-a.png"
     image_b = tmp_path / "image-b.png"

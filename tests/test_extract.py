@@ -295,6 +295,19 @@ def test_stated_cost_is_not_replaced_by_the_product():
     assert totals[0]["cost"] == 240000
 
 
+# Правило: пустая страница отчета не заполняется строками другого документа.
+# Пункт ТЗ: "Этап 1. Извлечение информации" берет сведения из самого документа. "Этап 2. Сопоставление документов" выявляет задачи, отсутствующие в отчете. Перенос строк калькуляции на пустой отчет скрыл бы такой пропуск.
+# Ожидание: строки калькуляции остаются, у работ document_id не равен report.
+def test_empty_report_page_does_not_borrow_rows_from_another_document():
+    package = package_with(
+        ("report", "report", ""),
+        ("calculation", "calculation", CALC_TEXT),
+    )
+    items = extract(package)
+    assert items
+    assert all(item["document_id"] != "report" for item in items)
+
+
 def test_evidence_and_other_customer_text_yield_no_work_items():
     package = package_with(
         ("act", "evidence", REPORT_CRM),

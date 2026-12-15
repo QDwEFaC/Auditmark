@@ -315,6 +315,20 @@ def test_incomplete_title_does_not_create_an_extra_expense(tmp_path):
     assert check(items, [], package, context) == []
 
 
+# Правило: несколько итогов одного документа не сверяются с суммой всех его строк.
+# Пункт ТЗ: "Этап 3. Проверка расчетов", пункт "правильность итоговых сумм", и пример "итоговая сумма не совпадает с суммой отдельных позиций". Итог относится к своим позициям. Суммы вложений в эту сверку не входят.
+# Ожидание: total_mismatch не выпускается. Документ с одним итогом по-прежнему сверяется старыми тестами.
+def test_several_totals_in_one_document_are_not_one_sum():
+    items = [
+        work(item_id="row", cost=100, quote="Строка 100"),
+        work(item_id="nested", cost=50, quote="Вложение 50"),
+        work(item_id="total-table", is_total=True, cost=100, quote="Итого с НДС: 100"),
+        work(item_id="total-nested", is_total=True, cost=180, quote="Всего к оплате: 180"),
+    ]
+    findings = check(items, [])
+    assert [finding["type"] for finding in findings if finding["type"] == "total_mismatch"] == []
+
+
 def test_total_mismatch_replaces_total_anomaly_only():
     row = work(item_id="row", cost=-100, quote="Строка: -100")
     total = work(item_id="total", is_total=True, cost=-10, quote="Итого: -10")
