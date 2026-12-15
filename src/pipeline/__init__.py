@@ -9,6 +9,7 @@ PYTHONPATH=src uv run python -m pipeline
 Без аргументов берется sch/examples/package, отчет пишется в каталог out.
 Свои пути: python -m pipeline каталог_комплекта каталог_отчета.
 Файл calc_context.json рядом с манифестом передается в расчет.
+Если файла нет, контекст собирается из ролей: строки работ одной калькуляции и одна пара итогов с одним расходом.
 run_examples остается проверкой готовых JSON и в отчет ничего не пишет.
 """
 
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from calc import check
@@ -162,6 +164,63 @@ def findings_from_alignments(
     return findings
 
 
+def _named(item: WorkItem) -> bool:
+    return bool(re.findall(r"\w+", item["title"] or ""))
+
+
+def _context_from_package(package: dict, work_items: list[WorkItem]) -> CalcContext | None:
+    """Собирает контекст расходов из ролей, когда человек его не передал.
+
+    Нужны ровно одна калькуляция и ровно один расход. В разрешенные строки входят
+    только работы калькуляции с названием. Пара итогов ставится, когда у каждого
+    из этих двух документов итог ровно один и у обоих есть стоимость.
+    """
+    def role_of(document: dict) -> str:
+        role = document["role"]
+        return getattr(role, "value", role)
+
+    calculations = [doc for doc in package["documents"] if role_of(doc) == "calculation"]
+    expenses = [doc for doc in package["documents"] if role_of(doc) == "expense"]
+    if len(calculations) != 1 or len(expenses) != 1:
+        return None
+    calculation_id = calculations[0]["document_id"]
+    expense_id = expenses[0]["document_id"]
+    approved = [
+        item["item_id"]
+        for item in work_items
+        if item["document_id"] == calculation_id and not item["is_total"] and _named(item)
+    ]
+    def totals(document_id: str) -> list[WorkItem]:
+        return [
+            item for item in work_items
+            if item["document_id"] == document_id and item["is_total"]
+        ]
+
+    pairs = []
+    calc_totals = totals(calculation_id)
+    expense_totals = totals(expense_id)
+    if (
+        len(calc_totals) == 1
+        and len(expense_totals) == 1
+        and calc_totals[0]["cost"] is not None
+        and expense_totals[0]["cost"] is not None
+    ):
+        pairs.append({
+            "expected_item_id": calc_totals[0]["item_id"],
+            "actual_item_id": expense_totals[0]["item_id"],
+        })
+    if not approved and not pairs:
+        return None
+    return {
+        "expense_scopes": (
+            [{"expense_document_id": expense_id, "calculation_item_ids": approved}]
+            if approved else []
+        ),
+        "expense_proofs": [],
+        "total_pairs": pairs,
+    }
+
+
 def run(
     source_dir: Path, out_dir: Path | None = None,
     calc_context: CalcContext | None = None,
@@ -170,6 +229,10 @@ def run(
     package = ingest(Path(source_dir))
     work_items = extract(package)
     alignments = match(work_items)
+    if calc_context is None:
+        calc_context = _calc_context(source_dir)
+    if calc_context is None:
+        calc_context = _context_from_package(package, work_items)
     findings = list(check(work_items, alignments, package=package, context=calc_context))
     findings.extend(findings_from_alignments(work_items, alignments))
     findings.extend(check_images(package))

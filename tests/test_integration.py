@@ -190,3 +190,143 @@ def test_pipeline_passes_calc_context(tmp_path, monkeypatch):
 
     assert run(tmp_path, calc_context=context)["findings"] == []
     assert received == {"package": package, "context": context}
+
+
+def _item(item_id, document_id, **fields):
+    item = {
+        "item_id": item_id,
+        "document_id": document_id,
+        "page": 1,
+        "quote": item_id,
+        "task_number": None,
+        "title": None,
+        "category": None,
+        "deadline": None,
+        "labor_hours": None,
+        "hourly_rate": None,
+        "cost": None,
+        "result_requirements": None,
+        "completed_work": None,
+        "is_total": False,
+        "confidence": 0.95,
+    }
+    item.update(fields)
+    return item
+
+
+def _install_package(monkeypatch, package, items):
+    import pipeline
+
+    monkeypatch.setattr(pipeline, "ingest", lambda source: package)
+    monkeypatch.setattr(pipeline, "extract", lambda package: items)
+    monkeypatch.setattr(pipeline, "match", lambda items: [])
+    monkeypatch.setattr(pipeline, "check_images", lambda package: [])
+
+
+def test_run_builds_scope_and_one_total_pair(tmp_path, monkeypatch):
+    package = {
+        "package_id": "auto",
+        "documents": [
+            {"document_id": "calculation", "role": "calculation", "path": "calculation.txt"},
+            {"document_id": "expense", "role": "expense", "path": "expense.txt"},
+        ],
+    }
+    items = [
+        _item("calc-row", "calculation", title="Подготовка материалов", cost=100),
+        _item("calc-total", "calculation", is_total=True, cost=100, quote="Итого: 100"),
+        _item("expense-row", "expense", title="Оплата сервиса рассылок", cost=180),
+        _item("expense-total", "expense", is_total=True, cost=180, quote="Итого: 180"),
+    ]
+    _install_package(monkeypatch, package, items)
+
+    findings = run(tmp_path)["findings"]
+    extra = [item for item in findings if item["type"] == "extra_expense"]
+    totals = [
+        item for item in findings
+        if item["type"] == "total_mismatch"
+        and float(item["expected"]) == 100
+        and float(item["actual"]) == 180
+    ]
+    assert len(extra) == 1
+    assert extra[0]["actual"] == "Оплата сервиса рассылок"
+    assert len(totals) == 1
+
+
+def test_several_totals_do_not_become_a_pair(tmp_path, monkeypatch):
+    import pipeline
+
+    package = {
+        "package_id": "auto",
+        "documents": [
+            {"document_id": "calculation", "role": "calculation", "path": "calculation.txt"},
+            {"document_id": "expense", "role": "expense", "path": "expense.txt"},
+        ],
+    }
+    items = [
+        _item("calc-row", "calculation", title="Подготовка материалов", cost=100),
+        _item("calc-total", "calculation", is_total=True, cost=100),
+        _item("expense-a", "expense", is_total=True, cost=100),
+        _item("expense-b", "expense", is_total=True, cost=180),
+    ]
+    received = {}
+
+    def capture_check(items, alignments, package=None, context=None):
+        received["context"] = context
+        return []
+
+    _install_package(monkeypatch, package, items)
+    monkeypatch.setattr(pipeline, "check", capture_check)
+    run(tmp_path)
+    assert received["context"]["total_pairs"] == []
+    assert received["context"]["expense_scopes"][0]["calculation_item_ids"] == ["calc-row"]
+
+
+def test_two_calculations_leave_the_context_empty(tmp_path, monkeypatch):
+    import pipeline
+
+    package = {
+        "package_id": "auto",
+        "documents": [
+            {"document_id": "calculation-a", "role": "calculation", "path": "a.txt"},
+            {"document_id": "calculation-b", "role": "calculation", "path": "b.txt"},
+            {"document_id": "expense", "role": "expense", "path": "expense.txt"},
+        ],
+    }
+    received = {}
+
+    def capture_check(items, alignments, package=None, context=None):
+        received["context"] = context
+        return []
+
+    _install_package(monkeypatch, package, [])
+    monkeypatch.setattr(pipeline, "check", capture_check)
+    run(tmp_path)
+    assert received["context"] is None
+
+
+def test_file_context_replaces_the_built_one(tmp_path, monkeypatch):
+    import pipeline
+
+    package = {
+        "package_id": "auto",
+        "documents": [
+            {"document_id": "calculation", "role": "calculation", "path": "calculation.txt"},
+            {"document_id": "expense", "role": "expense", "path": "expense.txt"},
+        ],
+    }
+    context = {"expense_scopes": [], "expense_proofs": [], "total_pairs": []}
+    (tmp_path / "calc_context.json").write_text(json.dumps(context), encoding="utf-8")
+    received = {}
+
+    def capture_check(items, alignments, package=None, context=None):
+        received["context"] = context
+        return []
+
+    _install_package(
+        monkeypatch,
+        package,
+        [_item("calc-row", "calculation", title="Подготовка материалов", cost=100)],
+    )
+    monkeypatch.setattr(pipeline, "check", capture_check)
+    run(tmp_path)
+    assert received["context"] == context
