@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import sys
 
-from experiments.match import registry, e5, frida, texts
+from experiments.match import bge, e5, frida, registry, texts
 from experiments.match.common import execute
 
 APPROACHES = {
+    "bge": bge,
     "texts": texts,
     "e5": e5,
     "frida": frida,
