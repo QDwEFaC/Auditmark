@@ -158,6 +158,7 @@ def test_own_numbering():
     assert linked(alignments, "same_work", "spec-3", "calc-2")[0]["field_mismatches"] == []
 
 
+# R24. Сквозной номер строки финансовой таблицы не заменяет номер пункта калькуляции.
 def test_renumbered_table():
     calc = [
         work("calc-1", "calculation", task_number="1", title="Обзор ассортимента магазина"),
@@ -538,7 +539,7 @@ def test_links_do_not_depend_on_document_order():
     assert FieldMismatch.ID in linked(alignments, "same_work", "akt-1", "fin-1")[0]["field_mismatches"]
 
 
-# Правило: преамбула, шапка бланка, название контрагента и строка счета не связываются с работой калькуляции по общей цифре номера и заполненным часам.
+# R6, R19. Правило: преамбула, шапка бланка, название контрагента и строка счета не связываются с работой калькуляции по общей цифре номера и заполненным часам. Сводное название счета не становится расхождением со строкой калькуляции.
 # Пункт ТЗ: "Этап 2. Сопоставление документов" связывает одну работу в заявке, калькуляции, постановке и итоговом отчете, в том числе при разной формулировке. Акт и счет в этот перечень не входят. Разная формулировка одной работы не превращает общий короткий номер в связь несвязанных строк.
 # Ожидание: akt-1, akt-2, fin-1, fin-2 и inv-1 отсутствуют в alignments.
 def test_preamble_party_and_invoice_line_stay_out_of_alignments():
@@ -574,6 +575,45 @@ def test_preamble_party_and_invoice_line_stay_out_of_alignments():
     mentioned = {item_id for alignment in alignments for item_id in alignment["item_ids"]}
 
     assert mentioned.isdisjoint({"akt-1", "akt-2", "fin-1", "fin-2", "inv-1"})
+
+
+# R7. Прочитанный отчет без пункта, который есть в калькуляции, дает пропуск.
+def test_billed_task_missing_from_the_report_is_a_gap():
+    calc = work(
+        "calc-4", "calculation", task_number="3.4",
+        title="Разработка и запуск форм лидогенерации",
+    )
+    report = work(
+        "report-3", "report", task_number="3.3",
+        title="Разработка планов рассылок",
+    )
+    missing = linked(match([calc, report]), "missing_in_report")
+    assert any("calc-4" in alignment["item_ids"] for alignment in missing)
+
+
+# R14. Работа вне срока постановки расходится по сроку. Пункт без срока расхождением не является.
+def test_analysis_outside_its_deadline_is_a_mismatch_and_an_open_item_is_not():
+    analysis_spec = work(
+        "spec-analysis", "specification", task_number="3.1.1",
+        title="Анализ продуктов заказчика", deadline="10 дней с даты договора",
+    )
+    analysis_report = work(
+        "report-analysis", "report", task_number="3.1.1",
+        title="Анализ продуктов заказчика", deadline="ноябрь 2025",
+    )
+    maps_spec = work(
+        "spec-maps", "specification", task_number="3.2.3",
+        title="Карты триггерных коммуникаций",
+    )
+    maps_report = work(
+        "report-maps", "report", task_number="3.2.3",
+        title="Карты триггерных коммуникаций",
+    )
+    alignments = match([analysis_spec, analysis_report, maps_spec, maps_report])
+    analysis = linked(alignments, "same_work", "spec-analysis", "report-analysis")[0]
+    maps = linked(alignments, "same_work", "spec-maps", "report-maps")[0]
+    assert "deadline_mismatch" in [item.value if hasattr(item, "value") else item for item in analysis["field_mismatches"]]
+    assert "deadline_mismatch" not in [item.value if hasattr(item, "value") else item for item in maps["field_mismatches"]]
 
 
 def test_model_flag_without_the_package_names_the_fix(monkeypatch):

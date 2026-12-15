@@ -281,6 +281,37 @@ def test_several_totals_do_not_become_a_pair(tmp_path, monkeypatch):
     assert received["context"]["expense_scopes"][0]["calculation_item_ids"] == ["calc-row"]
 
 
+# R12, R21. Автоматическая пара итогов связывает одну калькуляцию и один расход.
+# Итог счета в эту пару не входит. Две калькуляции контекст не собирают.
+def test_invoice_total_stays_out_of_the_built_pair(tmp_path, monkeypatch):
+    import pipeline
+
+    package = {
+        "package_id": "auto",
+        "documents": [
+            {"document_id": "calculation", "role": "calculation", "path": "calculation.txt"},
+            {"document_id": "expense", "role": "expense", "path": "expense.txt"},
+            {"document_id": "bill", "role": "other", "path": "bill.txt"},
+        ],
+    }
+    items = [
+        _item("calc-total", "calculation", is_total=True, cost=100),
+        _item("expense-total", "expense", is_total=True, cost=180),
+        _item("bill-total", "bill", is_total=True, cost=612816.94),
+    ]
+    received = {}
+
+    def capture_check(items, alignments, package=None, context=None):
+        received["context"] = context
+        return []
+
+    _install_package(monkeypatch, package, items)
+    monkeypatch.setattr(pipeline, "check", capture_check)
+    run(tmp_path)
+    pairs = received["context"]["total_pairs"]
+    assert pairs == [{"expected_item_id": "calc-total", "actual_item_id": "expense-total"}]
+
+
 def test_two_calculations_leave_the_context_empty(tmp_path, monkeypatch):
     import pipeline
 

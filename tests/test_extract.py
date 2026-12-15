@@ -298,6 +298,7 @@ def test_stated_cost_is_not_replaced_by_the_product():
 # Правило: пустая страница отчета не заполняется строками другого документа.
 # Пункт ТЗ: "Этап 1. Извлечение информации" берет сведения из самого документа. "Этап 2. Сопоставление документов" выявляет задачи, отсутствующие в отчете. Перенос строк калькуляции на пустой отчет скрыл бы такой пропуск.
 # Ожидание: строки калькуляции остаются, у работ document_id не равен report.
+# R7. Пустая страница отчета не доказывает отсутствие работ.
 def test_empty_report_page_does_not_borrow_rows_from_another_document():
     package = package_with(
         ("report", "report", ""),
@@ -306,6 +307,50 @@ def test_empty_report_page_does_not_borrow_rows_from_another_document():
     items = extract(package)
     assert items
     assert all(item["document_id"] != "report" for item in items)
+
+
+# R3. Цена без налога, налог и сумма с налогом не становятся часами и ставкой.
+def test_tax_breakdown_does_not_become_hours_and_rate():
+    text = "150 000 без НДС, НДС 30 000, всего 180 000"
+    items = extract(package_with(("expense", "expense", text)))
+    assert items
+    for item in items:
+        assert item["labor_hours"] is None
+        assert item["hourly_rate"] is None
+    assert any(item["cost"] == 180000 for item in items)
+
+
+# R4. Склеенные часы и сумма не являются одной итоговой стоимостью.
+def test_glued_hours_and_payroll_are_not_one_total():
+    items = extract(package_with(("calculation", "calculation", "Итого 349 346 259,91")))
+    assert items
+    assert all(item["cost"] != 349346259.91 for item in items)
+
+
+# R14. Срок "в течение 10 дней" извлекается из постановки.
+def test_analysis_deadline_is_ten_days_from_the_contract():
+    text = "3.1.1. Анализ проводится в течение 10 дней с даты договора."
+    items = extract(package_with(("specification", "specification", text)))
+    assert len(items) == 1
+    assert items[0]["task_number"] == "3.1.1"
+    assert "10 дней" in (items[0]["deadline"] or "")
+
+
+# R21. Калькуляция из дополнительного соглашения сохраняет строку услуги и новый итог.
+def test_addendum_calculation_keeps_the_service_row_and_the_new_total():
+    text = "\n".join([
+        "Задача 1. Анализ продуктов заказчика. Стоимость: 210000 руб.",
+        "Итого: 8076500 руб.",
+    ])
+    items = extract(package_with(("calculation", "calculation", text)))
+    rows = [item for item in items if not item["is_total"]]
+    totals = [item for item in items if item["is_total"]]
+    assert len(rows) == 1
+    assert rows[0]["labor_hours"] is None
+    assert rows[0]["hourly_rate"] is None
+    assert rows[0]["cost"] == 210000
+    assert len(totals) == 1
+    assert totals[0]["cost"] == 8076500
 
 
 def test_evidence_and_other_customer_text_yield_no_work_items():

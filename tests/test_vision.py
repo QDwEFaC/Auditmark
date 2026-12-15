@@ -114,7 +114,7 @@ def _one_pdf(path, images):
     images[0].save(path, format="PDF", save_all=True, append_images=images[1:])
 
 
-# Правило: значок, печать и повтор блока внутри одного файла не являются повторным использованием подтверждения.
+# R17. Правило: значок, печать и повтор блока внутри одного файла не являются повторным использованием подтверждения.
 # Пункт ТЗ: "Дополнительные направления. Проверка подтверждающих изображений": одинаковые и почти одинаковые изображения и повторное использование одного подтверждения. Подтверждение здесь отдельный материал, а не служебная картинка бланка.
 # Ожидание: внутри каждого из трех PDF нет image_duplicate. Два разных файла с одной картинкой по-прежнему дают замечание в старых тестах.
 def test_repeated_mark_inside_one_file_is_not_a_duplicate(tmp_path):
@@ -141,6 +141,23 @@ def test_repeated_mark_inside_one_file_is_not_a_duplicate(tmp_path):
 
     findings = check_images({"package_id": "form-marks", "documents": documents})
     assert [finding for finding in findings if finding["type"] == "image_duplicate"] == []
+
+
+# R23. Отсутствие даты на скриншоте не является image_duplicate.
+def test_screenshot_without_a_date_is_not_a_duplicate(tmp_path):
+    shot = Image.new("RGB", (16, 16), (20, 40, 180))
+    path = tmp_path / "screen.png"
+    shot.save(path)
+    findings = check_images({
+        "package_id": "screen",
+        "documents": [{
+            "document_id": "screen",
+            "role": "evidence",
+            "path": str(path),
+            "pages": [],
+        }],
+    })
+    assert findings == []
 
 
 def test_ignores_broken_pdf_and_checks_other_images(tmp_path, thresholds):

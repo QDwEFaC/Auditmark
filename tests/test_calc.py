@@ -100,6 +100,7 @@ def test_duplicate_task_number():
     assert "вторая строка" in text
 
 
+# R9. Одно и то же количество за один период не расходится между документами.
 def test_labor_mismatch_uses_alignment():
     calc_item = work(
         item_id="calc-h",
@@ -273,6 +274,65 @@ def test_missing_proof_file_is_reported(tmp_path):
     assert [finding["type"] for finding in findings] == ["expense_without_proof"]
 
 
+# R3. Строка без часов и ставки не проверяется как произведение.
+def test_tax_amounts_without_hours_are_not_a_rate_error():
+    item = work(item_id="gross", cost=180000, quote="150 000 без НДС, НДС 30 000, всего 180 000")
+    assert check([item], []) == []
+
+
+# R11. Суммы одного основания дальше одного рубля расходятся.
+def test_same_expense_beyond_one_ruble_is_a_mismatch(tmp_path):
+    _, package, context = expense_case(tmp_path)
+    package["documents"].append(
+        {"document_id": "proof", "role": "evidence", "path": package["documents"][0]["path"], "pages": []}
+    )
+    items = [
+        work(item_id="table", document_id="expense", is_total=True, cost=175000, quote="Таблица: 175000"),
+        work(item_id="invoice", document_id="proof", is_total=True, cost=180000, quote="Счет: 180000"),
+    ]
+    context["total_pairs"] = [{"expected_item_id": "table", "actual_item_id": "invoice"}]
+    assert money(check(items, [], package, context), "total_mismatch", 175000, 180000)
+
+
+# R12. Счет заказчику сверяется с суммой к оплате по акту.
+def test_customer_invoice_is_compared_with_the_act_payable(tmp_path):
+    _, package, context = expense_case(tmp_path)
+    path = package["documents"][0]["path"]
+    package["documents"].extend([
+        {"document_id": "act", "role": "evidence", "path": path, "pages": []},
+        {"document_id": "bill", "role": "evidence", "path": path, "pages": []},
+    ])
+    items = [
+        work(item_id="act", document_id="act", is_total=True, cost=596500, quote="К оплате: 596500"),
+        work(item_id="bill", document_id="bill", is_total=True, cost=612816.94, quote="Счет: 612816.94"),
+    ]
+    context["total_pairs"] = [{"expected_item_id": "act", "actual_item_id": "bill"}]
+    assert money(check(items, [], package, context), "total_mismatch", 596500, 612816.94)
+
+
+# R15. Написанный процент проверяется умножением.
+def test_stated_percent_is_checked_as_a_product():
+    item = work(
+        item_id="profit",
+        labor_hours=346259.91,
+        hourly_rate=0.05,
+        cost=17156.76,
+        quote="прибыль (5%) 17156.76",
+    )
+    assert money(check([item], []), "cost_not_hours_times_rate", 17312.9955, 17156.76)
+
+
+# R20. Превышение факта над калькуляцией само по себе не является ошибкой итога.
+def test_higher_actual_total_without_a_pair_is_not_a_mismatch():
+    items = [
+        work(item_id="calc-row", document_id="calculation", cost=100),
+        work(item_id="calc-total", document_id="calculation", is_total=True, cost=100),
+        work(item_id="fact-row", document_id="expense", cost=180),
+        work(item_id="fact-total", document_id="expense", is_total=True, cost=180),
+    ]
+    assert [item["type"] for item in check(items, []) if item["type"] == "total_mismatch"] == []
+
+
 def test_explicit_total_pairs_and_tolerance(tmp_path):
     items, package, context = expense_case(tmp_path)
     items = [
@@ -315,7 +375,7 @@ def test_incomplete_title_does_not_create_an_extra_expense(tmp_path):
     assert check(items, [], package, context) == []
 
 
-# Правило: несколько итогов одного документа не сверяются с суммой всех его строк.
+# R5. Правило: несколько итогов одного документа не сверяются с суммой всех его строк.
 # Пункт ТЗ: "Этап 3. Проверка расчетов", пункт "правильность итоговых сумм", и пример "итоговая сумма не совпадает с суммой отдельных позиций". Итог относится к своим позициям. Суммы вложений в эту сверку не входят.
 # Ожидание: total_mismatch не выпускается. Документ с одним итогом по-прежнему сверяется старыми тестами.
 def test_several_totals_in_one_document_are_not_one_sum():
