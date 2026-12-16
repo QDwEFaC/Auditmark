@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morpheus</title>
+  <style>
+    :root {
+      --paper: #f4f7f3;
+      --panel: #e8f1e9;
+      --card: #f8fbf8;
+      --ink: #2c3a32;
+      --soft: #4d5c52;
+      --faint: #849388;
+      --line: #d5e2d7;
+      --line-strong: #c5d6c8;
+      --hover: #e7f2e9;
+      --pick: #dcecde;
+      --accent: #5a9470;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      background: var(--paper);
+      color: var(--ink);
+      font: 14px/1.45 "DejaVu Sans", "Liberation Sans", sans-serif;
+    }
+    aside {
+      width: 360px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-sizing: border-box;
+      min-height: 0;
+      padding: 12px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+    #project {
+      position: relative;
+      min-width: 260px;
+      max-width: 70vw;
+    }
+    #sash {
+      width: 6px;
+      flex: none;
+      margin-left: -3px;
+      cursor: col-resize;
+      background: transparent;
+    }
+    #sash:hover,
+    body.resizing #sash {
+      background: var(--line-strong);
+    }
+    body.resizing {
+      cursor: col-resize;
+      user-select: none;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .tabs button {
+      width: auto;
+      flex: 1;
+      padding: 6px 8px;
+      background: transparent;
+      border-color: transparent;
+    }
+    .brand {
+      display: flex;
+      justify-content: center;
+    }
+    .brand img {
+      display: block;
+      width: 180px;
+      height: 42px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 6px;
+    }
+    .tabs button.on {
+      background: var(--card);
+      border-color: var(--line-strong);
+    }
+    .pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pane[hidden] {
+      display: none;
+    }
+    button {
+      width: 100%;
+      font: inherit;
+      padding: 8px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: var(--hover);
+    }
+    button:disabled {
+      cursor: default;
+      color: var(--faint);
+    }
+    .tick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    #filters {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #files {
+      list-style: none;
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    #files:empty {
+      display: none;
+    }
+    #files li {
+      padding: 6px 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #files li.on {
+      background: var(--pick);
+    }
+    #detail {
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      padding: 8px 10px;
+      overflow: auto;
+      background: var(--paper);
+      border-radius: 6px;
+      font: 13px/1.4 "DejaVu Sans", "Liberation Sans", sans-serif;
+    }
+    #detail.report {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+    }
+    .branch {
+      margin-top: 2px;
+      padding: 0 0 2px 12px;
+      border-left: 1px solid var(--line-strong);
+    }
+    #detail > .branch {
+      margin-top: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .branch > .head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .branch > .head .title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .branch.on > .head .title {
+      font-weight: 600;
+    }
+    .branch > .head .neighbors {
+      flex: none;
+      color: var(--faint);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .branch > .meta,
+    .branch > .body {
+      margin: 4px 0 0;
+      color: var(--soft);
+    }
+    .branch > .body {
+      white-space: pre-wrap;
+    }
+    #detail .empty {
+      margin: 0;
+      color: var(--faint);
+    }
+    #status {
+      margin: 0;
+      color: var(--soft);
+      font-size: 13px;
+    }
+    #stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      background: var(--paper);
+    }
+    #stage canvas {
+      position: absolute;
+      inset: 0;
+    }
+    #check {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-sizing: border-box;
+      padding: 16px 16px 64px;
+      background: var(--paper);
+    }
+    #check[hidden] {
+      display: none;
+    }
+    #check-summary {
+      margin: 0;
+      color: var(--soft);
+    }
+    #check-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    #check table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    #check th,
+    #check td {
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    #check th {
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      font-weight: 600;
+    }
+    #check .where {
+      display: block;
+      color: var(--faint);
+      font-size: 12px;
+    }
+    #check .empty {
+      color: var(--faint);
+    }
+    #dock {
+      position: fixed;
+      z-index: 6;
+      left: 50%;
+      bottom: 0;
+      display: flex;
+      gap: 8px;
+      padding: 8px 10px 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+      transform: translateX(-50%) translateY(14px);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #dock:hover {
+      transform: translateX(-50%) translateY(0);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+    }
+    #dock button {
+      width: auto;
+      min-width: 108px;
+      background: transparent;
+    }
+    #dock button.on {
+      background: var(--card);
+      border-color: var(--line-strong);
+    }
+    #tools {
+      width: 280px;
+      gap: 0;
+      padding: 0;
+      border-right: 0;
+      border-left: 1px solid var(--line);
+      overflow: hidden;
+    }
+    #tools .half {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+    }
+    #analysis-pane {
+      border-top: 1px solid var(--line);
+    }
+    #checks {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #tools h2 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #algorithms {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #algorithms .tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    #algorithms .tile.dragging {
+      opacity: 0.45;
+    }
+    #algorithms .head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #algorithms .grip {
+      flex: none;
+      color: var(--faint);
+      cursor: grab;
+      user-select: none;
+    }
+    #algorithms .head > .head {
+      flex: 1;
+      min-width: 0;
+    }
+    #algorithms .name {
+      flex: 1;
+    }
+    #algorithms .coef {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    #algorithms .weight input {
+      width: 100%;
+      margin: 0;
+    }
+    .blend {
+      display: flex;
+      flex: none;
+      gap: 4px;
+    }
+    .blend button {
+      width: 28px;
+      min-width: 28px;
+      padding: 2px 0;
+    }
+    .blend button.on {
+      background: var(--card);
+      border-color: var(--accent);
+    }
+    #algorithms .weight input:disabled {
+      opacity: 1;
+    }
+    .gate {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+    .gate input {
+      width: 100%;
+      margin: 0;
+    }
+    #threshold-value {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    #analysis-note {
+      margin: 0;
+      color: var(--soft);
+      font-size: 13px;
+    }
+    #hover {
+      position: fixed;
+      z-index: 5;
+      max-width: 380px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+    }
+    #hover[hidden] {
+      display: none;
+    }
+    #hover p {
+      margin: 0;
+    }
+    #hover .role {
+      color: var(--faint);
+      font-size: 12px;
+    }
+    #hover .doc {
+      margin-top: 2px;
+      color: var(--ink);
+    }
+    #hover .point {
+      margin: 2px 0 10px;
+    }
+    #hover .point:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <aside id="project">
+    <div class="brand">
+      <img src="/logo.jpg" alt="Morpheus">
+    </div>
+    <div class="tabs">
+      <button id="tab-files" type="button" class="on" data-pane="files">Проект</button>
+      <button id="tab-filter" type="button" data-pane="filter" title="Какие вершины участвуют в сопоставлении и анализе">Фильтр</button>
+      <button id="tab-structure" type="button" data-pane="structure">Структура</button>
+    </div>
+    <div class="pane" data-pane="files">
+      <button id="add" type="button">Добавить PDF</button>
+      <input id="picker" type="file" accept="application/pdf,.pdf" hidden>
+      <button id="drop" type="button" disabled>Убрать</button>
+      <ul id="files"></ul>
+      <p id="status">Добавьте PDF. Связей между документами нет.</p>
+    </div>
+    <div class="pane" data-pane="filter" hidden>
+      <div id="filters"></div>
+    </div>
+    <div class="pane" data-pane="structure" hidden>
+      <div id="detail"><p class="empty">Выберите вершину.</p></div>
+    </div>
+  </aside>
+  <div id="sash" role="separator" aria-orientation="vertical" aria-label="Ширина панели"></div>
+  <div id="stage">
+    <section id="check" hidden>
+      <p id="check-summary">Отчет еще не выдан.</p>
+      <div id="check-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Проверка</th>
+              <th>Источник</th>
+              <th>Закрывающий пункт</th>
+              <th>Замечание</th>
+            </tr>
+          </thead>
+          <tbody id="check-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <nav id="dock" aria-label="Рабочие столы">
+    <button type="button" data-desk="workspace" class="on">Граф</button>
+    <button type="button" data-desk="check">Сверка</button>
+  </nav>
+  <div id="hover" hidden></div>
+  <aside id="tools">
+    <section class="half" id="match-pane">
+      <h2>Сопоставление</h2>
+      <div class="blend">
+        <button id="blend-equal" type="button" title="1 делится поровну между всеми функциями">=</button>
+        <button id="blend-descend" type="button" class="on" title="Нисходящий ряд">е</button>
+      </div>
+      <label class="gate" title="Порог принятия связи">
+        <span>Порог</span>
+        <input id="threshold" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Порог принятия связи">
+        <span id="threshold-value">0.75</span>
+      </label>
+      <div id="algorithms"></div>
+    </section>
+    <section class="half" id="analysis-pane">
+      <h2>Анализ</h2>
+      <div id="checks"></div>
+      <p id="analysis-note">Таблица на столе "Сверка" обновляется вместе с настройками.</p>
+    </section>
+  </aside>
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/pixi.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
