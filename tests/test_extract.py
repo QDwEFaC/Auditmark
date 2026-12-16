@@ -359,3 +359,23 @@ def test_evidence_and_other_customer_text_yield_no_work_items():
         ("dogovor", "other", EXPENSE_NOVEMBER),
     )
     assert extract(package) == []
+ 
+# R1. Цитата строки равна тексту этой строки.   
+def test_quote_is_exact_line_not_neighbor():
+    text = "Задача 1. Подготовка. Трудоемкость: 5. Ставка: 1000. Стоимость: 5000."
+    items = extract(package_with(("calculation", "calculation", text)))
+    assert items
+    assert items[0]["quote"] == text
+  
+# R2. Номер колонки и шапка бланка не являются работой.  
+def test_column_numbers_do_not_become_work_item():
+    text = "1 | 1а | 1б | 2 | 2а | 3 | 4 | 5 | 6"
+    items = extract(package_with(("calculation", "calculation", text)))
+    assert items == []
+ 
+# R4. Склеенные соседние колонки не являются одной суммой.   
+def test_glued_hours_and_money_are_not_one_total():
+    text = "349 346 259,91"
+    items = extract(package_with(("calculation", "calculation", text)))
+    # Если строка не является итогом и не содержит явных полей, WorkItem не создается
+    assert all(item["cost"] != 349346259.91 for item in items)
