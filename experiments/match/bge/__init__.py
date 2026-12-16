@@ -1,16 +1,22 @@
 """Сопоставление работ по номеру и оценке пары текстов BGE"""
 
 import os
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 from functools import cache
 from itertools import combinations, product
 
-from ..texts import _mismatches, _number, _usable
+from ..texts import _STOP, _mismatches, _number, _stem, _usable
 
 MODEL = "BAAI/bge-reranker-v2-m3"
 REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
 BATCH_SIZE = 16
 _scores = {}
+
+_NOT_DONE = re.compile(
+    r"\b(?:не\s+(?:выполнен|проведен|оказан|предоставлен|подготовлен|разработан|передан|состоял)"
+    r"\w*|отменен\w*|вместо|перенесен\w*|запланирован\w*|планируется)\b"
+)
 
 
 @cache
@@ -58,11 +64,27 @@ def similarity(left: dict, right: dict) -> float:
     return _scores[pair]
 
 
+def _numbered(left, right):
+    result = (right.get("completed_work") or right.get("quote") or "").lower().replace("ё", "е")
+    if right["document_id"] == "report":
+        if _NOT_DONE.search(result):
+            return 0.0
+        # У коротких формулировок модель может недооценить смену формы глагола
+        words = re.findall(r"[а-яa-z]{4,}", (left.get("title") or "").lower().replace("ё", "е"))
+        if len(words) >= 2 and "не" not in result.split() and all(
+            re.search(r"\b" + word[:5], result) for word in words
+        ):
+            return max(0.8, similarity(left, right))
+    # Номер и смысл дают общую оценку связи, исходный балл BGE остается в text_score
+    return (2 + similarity(left, right)) / 3
+
+
+def _terms(item):
+    title = (item.get("title") or item.get("quote") or "").lower().replace("ё", "е")
+    return {_stem(word) for word in re.findall(r"[а-яa-z]{3,}", title) if word not in _STOP}
+
+
 def run(items: list[dict], limits: dict) -> list[dict]:
-    return _run(items, limits, similarity, similarity)
-
-
-def _run(items, limits, numbered_score, candidate_score):
     _scores.clear()
     rows = [item for item in items if _usable(item)]
     groups = defaultdict(list)
@@ -85,6 +107,20 @@ def _run(items, limits, numbered_score, candidate_score):
     candidates = list(product(sources, reports))
     _score_pairs((_text(a), _text(b)) for a, b in numbered + candidates)
 
+    terms = {row["item_id"]: _terms(row) for row in rows}
+    counts = Counter(word for words in terms.values() for word in words)
+
+    def candidate(left, right):
+        # Редкое общее слово дает повод проверить пару, но не подтверждает выполнение
+        shared = terms[left["item_id"]] & terms[right["item_id"]]
+        overlap = sum(2 / counts[word] for word in shared)
+        first = (left.get("title") or "").lower().split()
+        second = (right.get("title") or "").lower().split()
+        if first and second and first[0] == second[0] and len(first[0]) >= 3:
+            overlap += 0.5
+        score = similarity(left, right)
+        return max(score, min(1.0, overlap) * 0.9 + score * 0.1)
+
     links = []
 
     def add(relation, pair, score, note):
@@ -98,14 +134,14 @@ def _run(items, limits, numbered_score, candidate_score):
         })
 
     for left, right in numbered:
-        score = numbered_score(left, right)
+        score = _numbered(left, right)
         if score >= limits["match_same_work_min_score"]:
             add("same_work", (left, right), score, "Совпадают номер и смысл работы")
         else:
             add("uncertain", (left, right), score, "Номер совпадает, нужна сверка описаний")
 
     # Для разных номеров оставляем только лучшую свободную пару
-    ranked = [(candidate_score(a, b), a, b) for a, b in candidates]
+    ranked = [(candidate(a, b), a, b) for a, b in candidates]
     for score, left, right in sorted(ranked, key=lambda row: row[0], reverse=True):
         if score < limits["manual_review_below"]:
             break
