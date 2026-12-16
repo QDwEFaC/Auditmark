@@ -59,6 +59,10 @@ def similarity(left: dict, right: dict) -> float:
 
 
 def run(items: list[dict], limits: dict) -> list[dict]:
+    return _run(items, limits, similarity, similarity)
+
+
+def _run(items, limits, numbered_score, candidate_score):
     _scores.clear()
     rows = [item for item in items if _usable(item)]
     groups = defaultdict(list)
@@ -94,15 +98,15 @@ def run(items: list[dict], limits: dict) -> list[dict]:
         })
 
     for left, right in numbered:
-        score = similarity(left, right)
+        score = numbered_score(left, right)
         if score >= limits["match_same_work_min_score"]:
             add("same_work", (left, right), score, "Совпадают номер и смысл работы")
         else:
             add("uncertain", (left, right), score, "Номер совпадает, нужна сверка описаний")
 
     # Для разных номеров оставляем только лучшую свободную пару
-    for left, right in sorted(candidates, key=lambda pair: similarity(*pair), reverse=True):
-        score = similarity(left, right)
+    ranked = [(candidate_score(a, b), a, b) for a, b in candidates]
+    for score, left, right in sorted(ranked, key=lambda row: row[0], reverse=True):
         if score < limits["manual_review_below"]:
             break
         if left["item_id"] in used or right["item_id"] in used:
