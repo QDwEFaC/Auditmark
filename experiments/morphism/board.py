@@ -520,6 +520,20 @@ def _weights_of(payload: dict) -> dict[str, float]:
         raise BoardError(str(exc)) from exc
 
 
+def _agent_of(payload: dict) -> dict | None:
+    raw = payload.get("agent")
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise BoardError("нужен агент")
+    url = raw.get("url", "")
+    token = raw.get("token", "")
+    model = raw.get("model", "")
+    if not all(isinstance(item, str) for item in (url, token, model)):
+        raise BoardError("нужен агент")
+    return {"url": url.strip(), "token": token.strip(), "model": model.strip()}
+
+
 def _threshold_of(payload: dict) -> float:
     from experiments.morphism.board_match import parse_threshold
 
@@ -539,8 +553,9 @@ def _match(handler: BaseHTTPRequestHandler) -> None:
         points = bool(payload.get("points"))
         threshold = _threshold_of(payload)
         chosen = _filters_of(payload)
+        agent = _agent_of(payload)
         docs, cells, points, chosen = library.take(cells, points, chosen, update_filters=chosen is not None)
-        result = vote(docs, cells, weights, points, threshold, chosen)
+        result = vote(docs, cells, weights, points, threshold, chosen, agent)
     except BoardError as exc:
         _json(handler, 400, {"error": str(exc)})
         return
@@ -562,9 +577,10 @@ def _report(handler: BaseHTTPRequestHandler) -> None:
             raise BoardError("нужен список проверок")
         threshold = _threshold_of(payload)
         chosen = _filters_of(payload)
+        agent = _agent_of(payload)
         docs, cells, points, chosen = library.take(cells, points, chosen, update_filters=chosen is not None)
         try:
-            result = review(docs, cells, weights, checks, points, threshold, chosen)
+            result = review(docs, cells, weights, checks, points, threshold, chosen, agent)
         except ValueError as exc:
             raise BoardError(str(exc)) from exc
     except BoardError as exc:

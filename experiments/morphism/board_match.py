@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from experiments.morphism.plugins import by_id, registry
+from experiments.morphism.plugins import by_id, configure_agent, registry
 
 THRESHOLD = 0.75
 LANE = 320
@@ -84,8 +84,10 @@ def vote(
     points: bool = False,
     threshold: float = THRESHOLD,
     filters: frozenset[str] | None = None,
+    agent: dict | None = None,
 ) -> dict:
     """Взвешенная сумма сил. Порог применяется уже к итогу голосования."""
+    configure_agent(agent)
     left, right = _leaves(docs, cells, points, filters)
     engines = by_id()
     ballots = {

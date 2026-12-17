@@ -934,6 +934,8 @@ async function refreshAll() {
     threshold,
     filters: [...filtersOn],
   };
+  const agent = activeAgent();
+  if (agent) payload.agent = agent;
   const [matchResponse, reportResponse] = await Promise.all([
     fetch("/api/match", {
       method: "POST",
@@ -1165,6 +1167,142 @@ async function loadChecks() {
     box.append(label);
   }
 }
+
+const AGENT_KEY = "morpheus-agents";
+
+function readAgents() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(AGENT_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((item) => item && typeof item === "object").map((item) => ({
+      id: String(item.id || ""),
+      url: String(item.url || ""),
+      token: String(item.token || ""),
+      model: String(item.model || ""),
+      on: Boolean(item.on),
+    })).filter((item) => item.id);
+  } catch (error) {
+    return [];
+  }
+}
+
+function writeAgents(items) {
+  localStorage.setItem(AGENT_KEY, JSON.stringify(items));
+}
+
+function activeAgent() {
+  const found = readAgents().find((item) => item.on);
+  if (!found) return null;
+  return { url: found.url, token: found.token, model: found.model };
+}
+
+function field(title, input) {
+  const label = document.createElement("label");
+  const name = document.createElement("span");
+  name.textContent = title;
+  label.append(name, input);
+  return label;
+}
+
+function renderAgents() {
+  const box = document.querySelector("#agent-list");
+  const items = readAgents();
+  box.replaceChildren();
+  for (const item of items) {
+    const card = document.createElement("article");
+    card.className = "agent-card";
+    const pick = document.createElement("label");
+    pick.className = "pick";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "agent-on";
+    radio.checked = item.on;
+    const pickName = document.createElement("span");
+    pickName.textContent = "Рабочий";
+    pick.append(radio, pickName);
+    const url = document.createElement("input");
+    url.type = "url";
+    url.value = item.url;
+    url.placeholder = "https://openrouter.ai/api/v1";
+    url.autocomplete = "off";
+    const token = document.createElement("input");
+    token.type = "password";
+    token.value = item.token;
+    token.autocomplete = "off";
+    const model = document.createElement("input");
+    model.type = "text";
+    model.value = item.model;
+    model.placeholder = "qwen/qwen-2.5-7b-instruct";
+    model.autocomplete = "off";
+    const end = document.createElement("div");
+    end.className = "row-end";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Убрать";
+    end.append(remove);
+    card.append(
+      pick,
+      field("Базовый адрес", url),
+      field("Ключ API", token),
+      field("Модель", model),
+      end,
+    );
+    const save = () => {
+      const next = readAgents().map((row) => row.id === item.id
+        ? { ...row, url: url.value, token: token.value, model: model.value }
+        : row);
+      writeAgents(next);
+    };
+    url.addEventListener("input", save);
+    token.addEventListener("input", save);
+    model.addEventListener("input", save);
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      writeAgents(readAgents().map((row) => ({ ...row, on: row.id === item.id })));
+      renderAgents();
+    });
+    remove.addEventListener("click", () => {
+      const left = readAgents().filter((row) => row.id !== item.id);
+      if (item.on && left.length) left[0] = { ...left[0], on: true };
+      writeAgents(left);
+      renderAgents();
+    });
+    box.append(card);
+  }
+}
+
+function openSettings() {
+  document.querySelector("#settings").hidden = false;
+  renderAgents();
+}
+
+function closeSettings() {
+  document.querySelector("#settings").hidden = true;
+}
+
+document.querySelector("#brand").addEventListener("click", openSettings);
+document.querySelector("#settings-close").addEventListener("click", closeSettings);
+document.querySelector("#settings").addEventListener("click", (event) => {
+  if (event.target.id === "settings") closeSettings();
+});
+document.querySelector(".settings-card").addEventListener("click", (event) => {
+  event.stopPropagation();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !document.querySelector("#settings").hidden) closeSettings();
+});
+document.querySelector("#agent-add").addEventListener("click", () => {
+  const items = readAgents();
+  items.push({
+    id: `${Date.now()}`,
+    url: "",
+    token: "",
+    model: "",
+    on: items.every((item) => !item.on),
+  });
+  writeAgents(items);
+  renderAgents();
+});
 
 for (const button of document.querySelectorAll("#dock button")) {
   button.addEventListener("click", () => showDesk(button.dataset.desk));

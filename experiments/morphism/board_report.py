@@ -18,8 +18,9 @@ def review(
     points: bool = False,
     threshold: float = THRESHOLD,
     filters: frozenset[str] | None = None,
+    agent: dict | None = None,
 ) -> dict:
-    voted = vote(docs, cells, weights, points, threshold, filters)
+    voted = vote(docs, cells, weights, points, threshold, filters, agent)
     known = by_id()
     if checks is None:
         selected = registry()

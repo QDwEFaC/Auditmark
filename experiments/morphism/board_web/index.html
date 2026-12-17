@@ -72,9 +72,17 @@
       background: transparent;
       border-color: transparent;
     }
-    .brand {
+    button.brand {
+      width: auto;
+      align-self: center;
       display: flex;
       justify-content: center;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    button.brand:hover:not(:disabled) {
+      background: transparent;
     }
     .brand img {
       display: block;
@@ -442,13 +450,118 @@
     #hover .point:last-child {
       margin-bottom: 0;
     }
+    #settings {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(44, 58, 50, 0.35);
+    }
+    #settings[hidden] {
+      display: none;
+    }
+    .settings-card {
+      width: min(760px, 100%);
+      height: min(520px, 100%);
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(44, 58, 50, 0.18);
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .settings-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    #settings button {
+      width: auto;
+    }
+    #settings-close {
+      padding: 4px 10px;
+    }
+    .settings-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+    .settings-nav {
+      width: 180px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .settings-nav button.on {
+      background: var(--card);
+      border-color: var(--line-strong);
+    }
+    .settings-pane {
+      flex: 1;
+      min-width: 0;
+      overflow: auto;
+      padding: 12px 16px 16px;
+    }
+    #agent-add {
+      margin-bottom: 12px;
+    }
+    .agent-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .agent-card label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--soft);
+    }
+    .agent-card .pick {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+    #settings input {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      padding: 6px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .agent-card .row-end {
+      display: flex;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
   <aside id="project">
-    <div class="brand">
+    <button id="brand" class="brand" type="button" title="Настройки">
       <img src="/logo.jpg" alt="Morpheus">
-    </div>
+    </button>
     <div class="tabs">
       <button id="tab-files" type="button" class="on" data-pane="files">Проект</button>
       <button id="tab-filter" type="button" data-pane="filter" title="Какие вершины участвуют в сопоставлении и анализе">Фильтр</button>
@@ -512,6 +625,23 @@
       <p id="analysis-note">Таблица на столе "Сверка" обновляется вместе с настройками.</p>
     </section>
   </aside>
+  <div id="settings" hidden>
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-head">
+        <h2 id="settings-title">Настройки</h2>
+        <button id="settings-close" type="button">Закрыть</button>
+      </div>
+      <div class="settings-body">
+        <nav class="settings-nav" aria-label="Разделы настроек">
+          <button type="button" class="on" data-settings="agents">Агенты</button>
+        </nav>
+        <section class="settings-pane" data-settings="agents">
+          <button id="agent-add" type="button">Добавить</button>
+          <div id="agent-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
   <script src="vendor/d3.min.js"></script>
   <script src="vendor/pixi.min.js"></script>
   <script src="app.js"></script>

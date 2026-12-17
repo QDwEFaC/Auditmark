@@ -8,11 +8,22 @@ id, name и функцию links(left, right). Слева листья дого�
 
 from __future__ import annotations
 
+import contextvars
 import importlib.util
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+
+_agent: contextvars.ContextVar[dict | None] = contextvars.ContextVar("morphism_agent", default=None)
+
+
+def configure_agent(agent: dict | None) -> None:
+    _agent.set(agent)
+
+
+def current_agent() -> dict | None:
+    return _agent.get()
 
 Links = Callable[[list[dict], list[dict]], list[dict]]
 
