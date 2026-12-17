@@ -20,7 +20,7 @@ _NOT_DONE = re.compile(
 
 
 @cache
-def _load():
+def _load(local_only=False):
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -31,8 +31,9 @@ def _load():
     else:
         device = "cpu"
     source = os.environ.get("BGE_MODEL_PATH", MODEL)
-    tokenizer = AutoTokenizer.from_pretrained(source, revision=REVISION)
-    model = AutoModelForSequenceClassification.from_pretrained(source, revision=REVISION)
+    options = dict(revision=REVISION, local_files_only=local_only)
+    tokenizer = AutoTokenizer.from_pretrained(source, **options)
+    model = AutoModelForSequenceClassification.from_pretrained(source, **options)
     print(f"{MODEL} ({device})")
     return tokenizer, model.eval().to(device)
 
@@ -42,19 +43,21 @@ def _text(item):
     return " ".join(dict.fromkeys(part.strip() for part in parts if part))
 
 
-def _score_pairs(pairs):
+def score_batch(batch, *, local_only=False):
     import torch
 
-    pending = list(dict.fromkeys(pair for pair in pairs if pair not in _scores))
-    if not pending:
-        return
-    tokenizer, model = _load()
+    tokenizer, model = _load(local_only)
     with torch.inference_mode():
-        for start in range(0, len(pending), BATCH_SIZE):
-            batch = pending[start:start + BATCH_SIZE]
-            inputs = tokenizer(batch, padding=True, truncation=True, max_length=512, return_tensors="pt")
-            logits = model(**inputs.to(model.device)).logits.flatten()
-            _scores.update(zip(batch, logits.float().sigmoid().tolist(), strict=True))
+        inputs = tokenizer(batch, padding=True, truncation=True, max_length=512, return_tensors="pt")
+        logits = model(**inputs.to(model.device)).logits.flatten()
+        return logits.float().sigmoid().tolist()
+
+
+def _score_pairs(pairs):
+    pending = list(dict.fromkeys(pair for pair in pairs if pair not in _scores))
+    for start in range(0, len(pending), BATCH_SIZE):
+        batch = pending[start:start + BATCH_SIZE]
+        _scores.update(zip(batch, score_batch(batch), strict=True))
 
 
 def similarity(left: dict, right: dict) -> float:
