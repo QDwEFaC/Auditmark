@@ -85,18 +85,20 @@ def vote(
     threshold: float = THRESHOLD,
     filters: frozenset[str] | None = None,
     agent: dict | None = None,
+    progress=None,
 ) -> dict:
     """Взвешенная сумма сил. Порог применяется уже к итогу голосования."""
     configure_agent(agent)
     left, right = _leaves(docs, cells, points, filters)
     engines = by_id()
-    ballots = {
-        name: {
+    ballots = {}
+    for name in weights:
+        if progress is not None:
+            progress(name)
+        ballots[name] = {
             (link["source"], link["target"]): link["strength"]
             for link in engines[name].links(left, right)
         }
-        for name in weights
-    }
     keys: set[tuple[str, str]] = set()
     for ballot in ballots.values():
         keys.update(ballot)

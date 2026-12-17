@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 _agent: contextvars.ContextVar[dict | None] = contextvars.ContextVar("morphism_agent", default=None)
+_alive: contextvars.ContextVar[Callable[[], bool] | None] = contextvars.ContextVar("morphism_alive", default=None)
 
 
 def configure_agent(agent: dict | None) -> None:
@@ -24,6 +25,20 @@ def configure_agent(agent: dict | None) -> None:
 
 def current_agent() -> dict | None:
     return _agent.get()
+
+
+def configure_alive(check: Callable[[], bool] | None) -> None:
+    _alive.set(check)
+
+
+def still_listening() -> bool:
+    check = _alive.get()
+    if check is None:
+        return True
+    try:
+        return bool(check())
+    except Exception:
+        return True
 
 Links = Callable[[list[dict], list[dict]], list[dict]]
 

@@ -48,6 +48,8 @@ let rank = [];
 let blendMode = "descend";
 let checksOn = new Set();
 let voteTicket = 0;
+let voteAbort = null;
+let voteRunning = false;
 let voteTimer = null;
 let hoverLink = null;
 let hoverNode = null;
@@ -669,7 +671,9 @@ async function reload() {
   const response = await fetch(`/api/graph?filters=${encodeURIComponent([...filtersOn].join(","))}`);
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    status.textContent = (data && data.error) || "Не удалось открыть документы";
+    const message = (data && data.error) || "Не удалось открыть документы";
+    status.textContent = message;
+    logLine(`${message}.`);
     return;
   }
   files = Array.isArray(data.documents)
@@ -730,15 +734,19 @@ dropButton.addEventListener("click", removeSelected);
 async function upload(file) {
   addButton.disabled = true;
   status.textContent = `Читаю ${file.name}...`;
+  logLine(`Читаю ${file.name}.`);
   try {
     const body = new FormData();
     body.append("file", file, file.name);
     const response = await fetch("/api/docs", { method: "POST", body });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      status.textContent = data.error || "Не удалось прочитать PDF";
+      const message = data.error || "Не удалось прочитать PDF";
+      status.textContent = message;
+      logLine(`${message}.`);
       return;
     }
+    logLine(`Документ ${data.name || file.name} открыт.`);
     files.push({ id: data.id, name: data.name });
     fileId = data.id;
     renderFiles();
@@ -750,14 +758,18 @@ async function upload(file) {
 
 async function removeSelected() {
   if (!fileId) return;
+  const gone = files.find((doc) => doc.id === fileId);
   dropButton.disabled = true;
   const response = await fetch(`/api/docs/${encodeURIComponent(fileId)}`, { method: "DELETE" });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    status.textContent = data.error || "Не удалось убрать документ";
+    const message = data.error || "Не удалось убрать документ";
+    status.textContent = message;
+    logLine(`${message}.`);
     dropButton.disabled = !fileId;
     return;
   }
+  logLine(gone && gone.name ? `Документ ${gone.name} убран.` : "Документ убран.");
   files = files.filter((doc) => doc.id !== fileId);
   fileId = files.length ? files[files.length - 1].id : null;
   renderFiles();
@@ -914,6 +926,13 @@ function idleCheck(message) {
 
 async function refreshAll() {
   const mine = ++voteTicket;
+  if (voteAbort && voteRunning) {
+    voteAbort.abort();
+    logLine("Прежний просчет остановлен.");
+  }
+  voteRunning = false;
+  voteAbort = null;
+  clearRings();
   const chosen = { ...weights };
   const analysis = document.querySelector("#analysis-note");
   if (!Object.keys(chosen).length) {
@@ -924,6 +943,7 @@ async function refreshAll() {
     analysis.textContent = "Отметьте алгоритм сопоставления.";
     idleCheck("Отметьте алгоритм сопоставления.");
     paintStatus(nodes.length);
+    setBusy(false);
     return;
   }
   analysis.textContent = "Считаю...";
@@ -936,43 +956,165 @@ async function refreshAll() {
   };
   const agent = activeAgent();
   if (agent) payload.agent = agent;
-  const [matchResponse, reportResponse] = await Promise.all([
-    fetch("/api/match", {
+  const model = agent && agent.model ? agent.model : "";
+  logLine(model ? `Запрос к модели ${model}.` : "Считаю сопоставление.");
+  setBusy(true);
+  stageShown = "";
+  const started = performance.now();
+  const flight = new AbortController();
+  voteAbort = flight;
+  voteRunning = true;
+  let match = {};
+  let report = {};
+  let matchResponse;
+  let reportResponse;
+  try {
+    matchResponse = await fetch("/api/match", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    }),
-    fetch("/api/report", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }),
-  ]);
-  const match = await matchResponse.json().catch(() => ({}));
-  const report = await reportResponse.json().catch(() => ({}));
+      signal: flight.signal,
+    });
+    match = await readEvents(matchResponse);
+    if (mine !== voteTicket) return;
+    if (matchResponse.ok) {
+      reportResponse = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: flight.signal,
+      });
+      report = await readEvents(reportResponse);
+    }
+  } catch (error) {
+    if (mine !== voteTicket || (error && error.name === "AbortError")) return;
+    const message = error && error.board ? error.message : "Не удалось посчитать";
+    analysis.textContent = message;
+    logLine(error && error.board ? `${message}.` : "Запрос не дошел.");
+    return;
+  } finally {
+    if (mine === voteTicket) {
+      voteRunning = false;
+      setBusy(false);
+      clearRings();
+    }
+  }
   if (mine !== voteTicket) return;
+  const elapsed = ((performance.now() - started) / 1000).toFixed(1);
   if (!matchResponse.ok) {
-    analysis.textContent = match.error || "Не удалось посчитать";
+    const message = match.error || "Не удалось посчитать";
+    analysis.textContent = message;
+    logLine(`${message}. Прошло ${elapsed} с.`);
     return;
   }
   dock(match.links || [], match.lane || 0);
   paintStatus(nodes.length);
+  logLine(`Сопоставление: связей ${(match.links || []).length}. Прошло ${elapsed} с.`);
   if (!reportResponse.ok) {
-    analysis.textContent = report.error || "Не удалось сверить";
+    const message = report.error || "Не удалось сверить";
+    analysis.textContent = message;
+    logLine(`${message}.`);
     return;
   }
   if (!checksOn.size) {
     idleCheck("Отметьте проверку.");
     analysis.textContent = `Связей ${report.links || 0}. Отметьте проверку.`;
+    logLine(`Отчет: связей ${report.links || 0}. Проверка не отмечена.`);
     return;
   }
   renderCheck(report);
   const findings = (report.findings || []).length;
   analysis.textContent = `Связей ${report.links || 0}, замечаний ${findings}.`;
+  logLine(`Отчет: связей ${report.links || 0}, замечаний ${findings}.`);
+}
+
+function setBusy(on) {
+  const button = document.querySelector('#dock button[data-desk="trace"]');
+  if (button) button.classList.toggle("busy", on);
+}
+
+let stageShown = "";
+
+function clearRings() {
+  for (const ring of document.querySelectorAll(".ring.live")) ring.classList.remove("live");
+}
+
+function showRing(kind, id) {
+  const box = document.querySelector(kind === "check" ? "#checks" : "#algorithms");
+  const other = document.querySelector(kind === "check" ? "#algorithms" : "#checks");
+  if (other) {
+    for (const ring of other.querySelectorAll(".ring.live")) ring.classList.remove("live");
+  }
+  let name = id;
+  if (box) {
+    for (const ring of box.querySelectorAll(".ring")) {
+      const row = ring.closest("[data-id]");
+      const on = Boolean(row && row.dataset.id === id);
+      ring.classList.toggle("live", on);
+      if (on && row.dataset.name) name = row.dataset.name;
+    }
+  }
+  const key = `${kind}:${id}`;
+  if (key === stageShown) return;
+  stageShown = key;
+  const analysis = document.querySelector("#analysis-note");
+  if (analysis) analysis.textContent = kind === "check" ? `Сравнение: ${name}` : `Функция: ${name}`;
+  logLine(kind === "check" ? `Сравнение: ${name}.` : `Функция: ${name}.`);
+}
+
+function ringMark() {
+  const ring = document.createElement("span");
+  ring.className = "ring";
+  ring.setAttribute("aria-hidden", "true");
+  return ring;
+}
+
+async function readEvents(response) {
+  const type = response.headers.get("content-type") || "";
+  if (!type.includes("ndjson")) return response.json().catch(() => ({}));
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  let result = null;
+  while (true) {
+    const step = await reader.read();
+    if (step.done) break;
+    pending += decoder.decode(step.value, { stream: true });
+    let cut = pending.indexOf("\n");
+    while (cut >= 0) {
+      const line = pending.slice(0, cut).trim();
+      pending = pending.slice(cut + 1);
+      if (line) {
+        const event = JSON.parse(line);
+        if (event.error) {
+          const failure = new Error(event.error);
+          failure.board = true;
+          throw failure;
+        }
+        if (event.stage && event.id) showRing(event.stage, event.id);
+        if (event.result) result = event.result;
+      }
+      cut = pending.indexOf("\n");
+    }
+  }
+  return result || {};
+}
+
+function logLine(text) {
+  const box = document.querySelector("#log");
+  if (!box) return;
+  const stamp = new Date();
+  const pad = (value) => String(value).padStart(2, "0");
+  const line = document.createElement("div");
+  line.textContent = `${pad(stamp.getHours())}:${pad(stamp.getMinutes())}:${pad(stamp.getSeconds())}  ${text}`;
+  box.append(line);
+  while (box.childElementCount > 200) box.firstElementChild.remove();
+  box.scrollTop = box.scrollHeight;
 }
 
 function showDesk(name) {
   document.querySelector("#check").hidden = name !== "check";
+  document.querySelector("#trace").hidden = name !== "trace";
   for (const button of document.querySelectorAll("#dock button")) {
     button.classList.toggle("on", button.dataset.desk === name);
   }
@@ -1070,6 +1212,7 @@ async function loadAlgorithms() {
     const row = document.createElement("div");
     row.className = "tile";
     row.dataset.id = item.id;
+    row.dataset.name = item.name;
     const head = document.createElement("div");
     head.className = "head";
     const grip = document.createElement("span");
@@ -1088,7 +1231,7 @@ async function loadAlgorithms() {
     name.textContent = item.name;
     const coef = document.createElement("span");
     coef.className = "coef";
-    label.append(boxInput, name, coef);
+    label.append(ringMark(), boxInput, name, coef);
     head.append(grip, label);
     const weight = document.createElement("label");
     weight.className = "weight";
@@ -1153,12 +1296,14 @@ async function loadChecks() {
     checksOn.add(item.id);
     const label = document.createElement("label");
     label.className = "tick";
+    label.dataset.id = item.id;
+    label.dataset.name = item.name;
     const input = document.createElement("input");
     input.type = "checkbox";
     input.checked = true;
     const name = document.createElement("span");
     name.textContent = item.name;
-    label.append(input, name);
+    label.append(ringMark(), input, name);
     input.addEventListener("change", () => {
       if (input.checked) checksOn.add(item.id);
       else checksOn.delete(item.id);

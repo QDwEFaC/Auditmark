@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 import math
 import re
+import select
+import socket
 import tempfile
 import threading
 import webbrowser
@@ -407,17 +409,86 @@ def _read_body(handler: BaseHTTPRequestHandler) -> bytes:
     return handler.rfile.read(length)
 
 
+def _client_open(handler: BaseHTTPRequestHandler) -> bool:
+    sock = handler.connection
+    try:
+        ready, _, _ = select.select([sock], [], [], 0)
+    except (OSError, ValueError):
+        return False
+    if not ready:
+        return True
+    try:
+        peeked = sock.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT)
+    except BlockingIOError:
+        return True
+    except OSError:
+        return False
+    return peeked != b""
+
+
 def _send(handler: BaseHTTPRequestHandler, status: int, data: bytes, content_type: str) -> None:
-    handler.send_response(status)
-    handler.send_header("Content-Type", content_type)
-    handler.send_header("Content-Length", str(len(data)))
-    handler.send_header("Cache-Control", "no-store")
-    handler.end_headers()
-    handler.wfile.write(data)
+    try:
+        handler.send_response(status)
+        handler.send_header("Content-Type", content_type)
+        handler.send_header("Content-Length", str(len(data)))
+        handler.send_header("Cache-Control", "no-store")
+        handler.end_headers()
+        handler.wfile.write(data)
+    except (BrokenPipeError, ConnectionResetError):
+        handler.close_connection = True
+        handler.log_message("клиент закрыл соединение")
 
 
 def _json(handler: BaseHTTPRequestHandler, status: int, payload: dict) -> None:
     _send(handler, status, json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+
+def _chunk(handler: BaseHTTPRequestHandler, payload: dict) -> None:
+    raw = (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
+    block = f"{len(raw):X}\r\n".encode("ascii") + raw + b"\r\n"
+    try:
+        handler.wfile.write(block)
+        handler.wfile.flush()
+    except (BrokenPipeError, ConnectionResetError):
+        handler.close_connection = True
+        raise
+
+
+def _open_stream(handler: BaseHTTPRequestHandler) -> None:
+    try:
+        handler.send_response(200)
+        handler.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        handler.send_header("Cache-Control", "no-store")
+        handler.send_header("Transfer-Encoding", "chunked")
+        handler.end_headers()
+    except (BrokenPipeError, ConnectionResetError):
+        handler.close_connection = True
+        raise
+
+
+def _end_stream(handler: BaseHTTPRequestHandler) -> None:
+    if handler.close_connection:
+        return
+    try:
+        handler.wfile.write(b"0\r\n\r\n")
+        handler.wfile.flush()
+    except (BrokenPipeError, ConnectionResetError):
+        handler.close_connection = True
+
+
+def _stream_run(handler: BaseHTTPRequestHandler, run) -> None:
+    _open_stream(handler)
+    try:
+        result = _while_open(handler, lambda: run(lambda payload: _chunk(handler, payload)))
+        _chunk(handler, {"result": result})
+    except BoardError as exc:
+        if not handler.close_connection:
+            _chunk(handler, {"error": str(exc)})
+    except (BrokenPipeError, ConnectionResetError):
+        handler.close_connection = True
+        handler.log_message("клиент закрыл соединение")
+    finally:
+        _end_stream(handler)
 
 
 def _empty(handler: BaseHTTPRequestHandler, status: int) -> None:
@@ -543,6 +614,16 @@ def _threshold_of(payload: dict) -> float:
         raise BoardError(str(exc)) from exc
 
 
+def _while_open(handler: BaseHTTPRequestHandler, run):
+    from experiments.morphism.plugins import configure_alive
+
+    configure_alive(lambda: _client_open(handler))
+    try:
+        return run()
+    finally:
+        configure_alive(None)
+
+
 def _match(handler: BaseHTTPRequestHandler) -> None:
     from experiments.morphism.board_match import vote
 
@@ -555,11 +636,23 @@ def _match(handler: BaseHTTPRequestHandler) -> None:
         chosen = _filters_of(payload)
         agent = _agent_of(payload)
         docs, cells, points, chosen = library.take(cells, points, chosen, update_filters=chosen is not None)
-        result = vote(docs, cells, weights, points, threshold, chosen, agent)
     except BoardError as exc:
         _json(handler, 400, {"error": str(exc)})
         return
-    _json(handler, 200, result)
+
+    def run(emit) -> dict:
+        return vote(
+            docs,
+            cells,
+            weights,
+            points,
+            threshold,
+            chosen,
+            agent,
+            progress=lambda name: emit({"stage": "match", "id": name}),
+        )
+
+    _stream_run(handler, run)
 
 
 def _report(handler: BaseHTTPRequestHandler) -> None:
@@ -579,14 +672,28 @@ def _report(handler: BaseHTTPRequestHandler) -> None:
         chosen = _filters_of(payload)
         agent = _agent_of(payload)
         docs, cells, points, chosen = library.take(cells, points, chosen, update_filters=chosen is not None)
-        try:
-            result = review(docs, cells, weights, checks, points, threshold, chosen, agent)
-        except ValueError as exc:
-            raise BoardError(str(exc)) from exc
     except BoardError as exc:
         _json(handler, 400, {"error": str(exc)})
         return
-    _json(handler, 200, result)
+
+    def run(emit) -> dict:
+        try:
+            return review(
+                docs,
+                cells,
+                weights,
+                checks,
+                points,
+                threshold,
+                chosen,
+                agent,
+                progress=lambda name: emit({"stage": "match", "id": name}),
+                on_check=lambda name: emit({"stage": "check", "id": name}),
+            )
+        except ValueError as exc:
+            raise BoardError(str(exc)) from exc
+
+    _stream_run(handler, run)
 
 
 def _payload(handler: BaseHTTPRequestHandler) -> dict:

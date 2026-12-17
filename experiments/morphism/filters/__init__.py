@@ -3,7 +3,8 @@
 Файл в этом каталоге или в каталоге из MORPHISM_FILTERS задает фильтр:
 id, name и функцию keep(vertex). Вершина участвует, если ее принимает
 хотя бы один отмеченный фильтр. Раздел остается, когда под ним есть
-принятая вершина.
+принятая вершина. Функция sample(roots), если она есть, сама называет
+id вершин и тогда keep для этого фильтра не вызывается.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 from experiments.morphism.outline import Block
 
 Keep = Callable[[dict], bool]
+Sample = Callable[[list[tuple[bool, Block]]], set[int]]
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,7 @@ class Filter:
     on: bool
     note: str
     keep: Keep
+    sample: Sample | None = None
 
 
 def _module(path: Path):
@@ -58,7 +61,18 @@ def _filter(path: Path) -> Filter:
         raise ValueError(f"в {path.name} признак включения должен быть да или нет")
     if not isinstance(note, str):
         raise ValueError(f"в {path.name} пояснение должно быть строкой")
-    return Filter(filter_id.strip(), name.strip(), order, on, note.strip(), keep)
+    sample = getattr(module, "sample", None)
+    if sample is not None and not callable(sample):
+        raise ValueError(f"в {path.name} sample должна быть функцией")
+    return Filter(
+        filter_id.strip(),
+        name.strip(),
+        order,
+        on,
+        note.strip(),
+        keep,
+        sample if callable(sample) else None,
+    )
 
 
 def _directories() -> list[Path]:
@@ -141,6 +155,13 @@ def _vertex(block: Block, duty, anchor: bool) -> dict:
 def kept(marked: dict, roots: list[tuple[bool, Block]], chosen: list[Filter]) -> set[int]:
     """Принятые фильтром вершины и разделы на пути к ним. Корень файла остается."""
     show: set[int] = set()
+    picked: set[int] = set()
+    plain: list[Filter] = []
+    for item in chosen:
+        if item.sample is None:
+            plain.append(item)
+            continue
+        picked.update(item.sample(roots))
 
     def walk(block: Block, anchor: bool) -> bool:
         child_hit = False
@@ -148,7 +169,7 @@ def kept(marked: dict, roots: list[tuple[bool, Block]], chosen: list[Filter]) ->
             if walk(child, anchor):
                 child_hit = True
         vertex = _vertex(block, marked[id(block)], anchor)
-        own = any(item.keep(vertex) for item in chosen)
+        own = id(block) in picked or any(item.keep(vertex) for item in plain)
         stay = own or block.kind == "doc" or child_hit
         if stay:
             show.add(id(block))

@@ -7,7 +7,7 @@ import re
 
 import httpx
 
-from experiments.morphism.plugins import current_agent
+from experiments.morphism.plugins import current_agent, still_listening
 
 id = "agent"
 name = "AI Agent"
@@ -90,7 +90,11 @@ def links(left: list[dict], right: list[dict]) -> list[dict]:
         return []
     found = []
     for origin in left:
+        if not still_listening():
+            break
         for other in right:
+            if not still_listening():
+                break
             strength = _ask(url, token, model, _clip(origin.get("text") or ""), _clip(other.get("text") or ""))
             if strength is None or strength <= 0:
                 continue
