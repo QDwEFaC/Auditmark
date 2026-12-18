@@ -157,11 +157,13 @@ def _model():
                 "Пакет модели не входит в проект. Запуск: "
                 "uv run --with sentence-transformers python -m experiments.match e5"
             ) from error
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        if not torch.cuda.is_available():
+            raise RuntimeError("Подход e5 считает на видеокарте CUDA, а она сейчас недоступна.")
         torch.set_num_threads(1)
         _encoder = SentenceTransformer(
             MODEL,
-            device=device,
+            device="cuda",
+            model_kwargs={"torch_dtype": torch.float16},
         )
     return _encoder
 
