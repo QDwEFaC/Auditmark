@@ -51,6 +51,7 @@ def review(
         item["note"],
     ))
     return {
+        "match": voted,
         "links": len(voted["links"]),
         "threshold": voted["threshold"],
         "weights": voted["weights"],

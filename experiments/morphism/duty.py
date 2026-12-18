@@ -104,14 +104,15 @@ def _image_page(block: Block) -> bool:
     return bool(leaves) and all(leaf.kind == "image" for leaf in leaves)
 
 
-def assign(documents: list[tuple[str, Block]]) -> dict[int, Duty]:
+def assign(documents: list[tuple[str | bool, Block]]) -> dict[int, Duty]:
     positions: list[set[str]] = []
     for _name, root in documents:
         positions.extend(_positions(root))
     marked: dict[int, Duty] = {}
     for name, root in documents:
-        specs = _specification(root, positions) if _anchor(name) else set()
-        _mark(root, _anchor(name), specs, False, False, marked)
+        source = name if isinstance(name, bool) else _anchor(name)
+        specs = _specification(root, positions) if source else set()
+        _mark(root, source, specs, False, False, marked)
     return marked
 
 

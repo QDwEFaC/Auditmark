@@ -17,11 +17,44 @@ _CLIP = 6000
 _TIMEOUT = 90.0
 
 
-def _endpoint(url: str) -> str:
-    base = url.rstrip("/")
-    if base.endswith("/chat/completions"):
-        return base
-    return base + "/chat/completions"
+def _request(url: str, token: str, body: dict | None = None) -> dict:
+    base = url.strip().rstrip("/").removesuffix("/chat/completions").removesuffix("/models")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    try:
+        address = httpx.URL(base)
+        if address.scheme not in ("http", "https") or not address.host or address.userinfo or address.query or address.fragment:
+            raise httpx.InvalidURL("base")
+        # Tailscale routes private hosts directly. Keep system proxies for public APIs.
+        options = {"headers": headers}
+        if address.host.rstrip(".").endswith(".ts.net"):
+            options["trust_env"] = False
+        if body is None:
+            response = httpx.get(base + "/models", timeout=15, **options)
+        else:
+            response = httpx.post(base + "/chat/completions", json=body, timeout=_TIMEOUT, **options)
+        response.raise_for_status()
+        payload = response.json()
+    except httpx.HTTPStatusError as exc:
+        code = exc.response.status_code
+        hint = "Проверьте токен и права доступа." if code in (401, 403) else "Проверьте URL, модель и лимиты."
+        raise ValueError(f"AI Agent · HTTP {code}. {hint}") from None
+    except (httpx.InvalidURL, UnicodeError, httpx.LocalProtocolError):
+        raise ValueError("Проверьте URL и формат API-токена.") from None
+    except httpx.HTTPError:
+        raise ValueError("Нет ответа от сервера модели. Проверьте подключение и URL.") from None
+    except ValueError:
+        raise ValueError("Сервер модели вернул некорректный JSON.") from None
+    if not isinstance(payload, dict) or payload.get("error"):
+        raise ValueError("Ошибка API модели. Проверьте настройки агента.")
+    return payload
+
+
+def list_models(url: str, token: str) -> list[str]:
+    rows = _request(url, token).get("data")
+    if not isinstance(rows, list):
+        raise ValueError("Сервер не поддерживает список моделей. Введите ID вручную.")
+    return sorted({row["id"].strip() for row in rows if isinstance(row, dict)
+                   and isinstance(row.get("id"), str) and row["id"].strip()})
 
 
 def _clip(text: str) -> str:
@@ -61,21 +94,15 @@ def _strength(content: str) -> float | None:
 
 
 def _ask(url: str, token: str, model: str, left: str, right: str) -> float | None:
-    headers = {"Content-Type": "application/json"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
     body = {
         "model": model,
-        "temperature": 0,
         "messages": [{"role": "user", "content": _prompt(left, right)}],
     }
+    payload = _request(url, token, body)
     try:
-        response = httpx.post(_endpoint(url), headers=headers, json=body, timeout=_TIMEOUT)
-        response.raise_for_status()
-        payload = response.json()
         content = payload["choices"][0]["message"]["content"]
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
-        return None
+    except (KeyError, IndexError, TypeError):
+        raise ValueError("Модель не вернула ответ Chat Completions.") from None
     if not isinstance(content, str):
         return None
     return _strength(content)
@@ -89,13 +116,24 @@ def links(left: list[dict], right: list[dict]) -> list[dict]:
     if not url or not model:
         return []
     found = []
+    emit = agent.get("_progress")
+    stats = {"left": len(left), "right": len(right), "sent": 0, "answers": 0, "valid": 0}
+    if emit:
+        emit({"inference": stats.copy()})
     for origin in left:
         if not still_listening():
             break
         for other in right:
             if not still_listening():
                 break
+            stats["sent"] += 1
+            if emit:
+                emit({"inference": stats.copy()})
             strength = _ask(url, token, model, _clip(origin.get("text") or ""), _clip(other.get("text") or ""))
+            stats["answers"] += 1
+            stats["valid"] += int(strength is not None)
+            if emit:
+                emit({"inference": stats.copy()})
             if strength is None or strength <= 0:
                 continue
             found.append({

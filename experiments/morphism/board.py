@@ -18,7 +18,7 @@ import socket
 import tempfile
 import threading
 import webbrowser
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -49,6 +49,11 @@ class Loaded:
     pages: int
     clauses: int
     temporary: bool = False
+    source: bool | None = None
+
+    @property
+    def is_source(self) -> bool:
+        return _anchor(self.name) if self.source is None else self.source
 
 
 def _title(block: Block) -> str:
@@ -112,10 +117,10 @@ def _forest(
     from experiments.morphism.duty import assign, shown_ids
     from experiments.morphism.filters import kept, resolve
 
-    marked = assign([(doc.name, doc.root) for doc in docs])
+    marked = assign([(doc.is_source, doc.root) for doc in docs])
     roots = [doc.root for doc in docs]
     if filters is not None:
-        keep = kept(marked, [(_anchor(doc.name), doc.root) for doc in docs], resolve(filters))
+        keep = kept(marked, [(doc.is_source, doc.root) for doc in docs], resolve(filters))
     elif points:
         keep = shown_ids(marked, roots)
     else:
@@ -182,7 +187,7 @@ def _forest(
         walk(doc.root, None, 0, ())
         if not local:
             continue
-        side = "left" if _anchor(doc.name) else "right"
+        side = "left" if doc.is_source else "right"
         depth_hat = _DEPTH[side]
         order_hat = _ORDER[side]
         low = min(raw for _node, raw in local)
@@ -254,7 +259,7 @@ def build_graph(
     return {
         "nodes": nodes,
         "links": links,
-        "documents": [{"id": doc.id, "name": doc.name} for doc in docs],
+        "documents": [{"id": doc.id, "name": doc.name, "source": doc.is_source} for doc in docs],
         "wall": _WALL,
     }
 
@@ -282,6 +287,14 @@ class Library:
             self._seq += 1
             self.docs.append(doc)
             return doc
+
+    def set_source(self, doc_id: str, source: bool) -> None:
+        with self._lock:
+            for index, doc in enumerate(self.docs):
+                if doc.id == doc_id:
+                    self.docs[index] = replace(doc, source=source)
+                    return
+        raise BoardError("Документ не найден")
 
     def remove(self, doc_id: str) -> bool:
         with self._lock:
@@ -481,7 +494,7 @@ def _stream_run(handler: BaseHTTPRequestHandler, run) -> None:
     try:
         result = _while_open(handler, lambda: run(lambda payload: _chunk(handler, payload)))
         _chunk(handler, {"result": result})
-    except BoardError as exc:
+    except (BoardError, ValueError) as exc:
         if not handler.close_connection:
             _chunk(handler, {"error": str(exc)})
     except (BrokenPipeError, ConnectionResetError):
@@ -678,6 +691,8 @@ def _report(handler: BaseHTTPRequestHandler) -> None:
 
     def run(emit) -> dict:
         try:
+            if agent:
+                agent["_progress"] = emit
             return review(
                 docs,
                 cells,
@@ -709,6 +724,32 @@ def _payload(handler: BaseHTTPRequestHandler) -> dict:
 
 def _post(handler: BaseHTTPRequestHandler) -> None:
     parsed = urlparse(handler.path)
+    if parsed.path == "/api/docs/source":
+        try:
+            data = _payload(handler)
+            if not isinstance(data.get("source"), bool):
+                raise BoardError("Укажите роль документа")
+            library.set_source(data.get("id"), data["source"])
+        except BoardError as exc:
+            _json(handler, 400, {"error": str(exc)})
+            return
+        _empty(handler, 204)
+        return
+    if parsed.path == "/api/agent/models":
+        from experiments.morphism.plugins.agent import list_models
+
+        try:
+            if _media(handler.headers.get("Content-Type", "")) != "application/json":
+                raise BoardError("Ожидался JSON.")
+            agent = _agent_of(_payload(handler))
+            if not agent or not agent["url"]:
+                raise BoardError("Укажите URL сервера.")
+            models = list_models(agent["url"], agent["token"])
+        except (BoardError, ValueError) as exc:
+            _json(handler, 400, {"error": str(exc)})
+            return
+        _json(handler, 200, {"models": models})
+        return
     if parsed.path == "/api/match":
         _match(handler)
         return

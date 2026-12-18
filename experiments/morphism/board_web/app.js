@@ -546,11 +546,31 @@ function paintStatus(nodeCount) {
   status.textContent = `документов ${files.length}, узлов ${nodeCount}, ${tail}`;
 }
 
+const sideButton = document.querySelector("#change-side");
+sideButton.addEventListener("click", async () => {
+  const doc = files.find(item => item.id === fileId);
+  if (!doc) return;
+  sideButton.disabled = true;
+  try {
+    const response = await fetch("/api/docs/source", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: doc.id, source: !doc.source }),
+    });
+    if (!response.ok) throw new Error();
+    await reload();
+  } catch {
+    status.textContent = "Не удалось изменить сторону документа.";
+  } finally {
+    renderFiles();
+  }
+});
+
 function renderFiles() {
   fileList.replaceChildren();
   for (const doc of files) {
     const item = document.createElement("li");
-    item.textContent = doc.name;
+    item.textContent = (doc.source ? "Слева · " : "Справа · ") + doc.name;
     item.title = doc.name;
     if (doc.id === fileId) item.className = "on";
     item.addEventListener("click", () => {
@@ -560,6 +580,9 @@ function renderFiles() {
     fileList.appendChild(item);
   }
   dropButton.disabled = !fileId;
+  const selected = files.find(item => item.id === fileId);
+  sideButton.disabled = !selected;
+  sideButton.textContent = selected?.source ? "Перенести вправо" : "Сделать исходным (слева)";
 }
 
 function showPane(name) {
@@ -677,7 +700,7 @@ async function reload() {
     return;
   }
   files = Array.isArray(data.documents)
-    ? data.documents.map((doc) => ({ id: doc.id, name: doc.name }))
+    ? data.documents
     : files;
   if (!files.some((doc) => doc.id === fileId)) {
     fileId = files.length ? files[files.length - 1].id : null;
@@ -934,6 +957,8 @@ async function refreshAll() {
   voteAbort = null;
   clearRings();
   const chosen = { ...weights };
+  const indicator = document.querySelector("#agent-status");
+  indicator.textContent = "AI Agent выключен. Запросов к модели нет.";
   const analysis = document.querySelector("#analysis-note");
   if (!Object.keys(chosen).length) {
     closeZone();
@@ -954,41 +979,53 @@ async function refreshAll() {
     threshold,
     filters: [...filtersOn],
   };
-  const agent = activeAgent();
+  const agent = Object.hasOwn(chosen, "agent") ? activeAgent() : null;
+  if (Object.hasOwn(chosen, "agent") && (!agent?.url.trim() || !agent.model.trim())) {
+    const hint = "AI Agent требует URL и модель. Нажмите логотип Morpheus → Агенты.";
+    indicator.textContent = hint;
+    analysis.textContent = hint;
+    idleCheck(hint);
+    setBusy(false);
+    return;
+  }
   if (agent) payload.agent = agent;
   const model = agent && agent.model ? agent.model : "";
-  logLine(model ? `Запрос к модели ${model}.` : "Считаю сопоставление.");
+  if (agent) indicator.textContent = `${model} · Подбираю пары...`;
+  logLine(model ? `Подбираю пары для ${model}.` : "Считаю сопоставление.");
   setBusy(true);
   stageShown = "";
   const started = performance.now();
   const flight = new AbortController();
   voteAbort = flight;
   voteRunning = true;
-  let match = {};
   let report = {};
-  let matchResponse;
   let reportResponse;
   try {
-    matchResponse = await fetch("/api/match", {
+    reportResponse = await fetch("/api/report", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
       signal: flight.signal,
     });
-    match = await readEvents(matchResponse);
-    if (mine !== voteTicket) return;
-    if (matchResponse.ok) {
-      reportResponse = await fetch("/api/report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: flight.signal,
-      });
-      report = await readEvents(reportResponse);
+    report = await readEvents(reportResponse, flight.signal, stats => {
+      const { left, right, sent, answers, valid } = stats;
+      const total = left * right;
+      if (!total) {
+        const missing = !files.some(f => f.source) ? "Выберите исходный PDF слева в разделе Проект."
+          : !files.some(f => !f.source) ? "Добавьте документ справа." : "Проверьте фильтры и текст PDF.";
+        indicator.textContent = `Запросов нет. Пунктов слева ${left}, справа ${right}. ${missing}`;
+        return;
+      }
+      const state = answers === total ? "Готово" : sent > answers ? "Жду ответ" : "Сопоставление";
+      indicator.textContent = `${model} · ${state}. Запросов ${sent} из ${total}, ответов ${answers}, оценок ${valid}.`;
+    });
+    if (!reportResponse.ok || !report.match) {
+      throw Object.assign(new Error(report.error || "Не получен результат расчета"), { board: true });
     }
   } catch (error) {
     if (mine !== voteTicket || (error && error.name === "AbortError")) return;
     const message = error && error.board ? error.message : "Не удалось посчитать";
+    if (agent) indicator.textContent += ` Расчет прерван. ${message}`;
     analysis.textContent = message;
     logLine(error && error.board ? `${message}.` : "Запрос не дошел.");
     return;
@@ -1001,21 +1038,11 @@ async function refreshAll() {
   }
   if (mine !== voteTicket) return;
   const elapsed = ((performance.now() - started) / 1000).toFixed(1);
-  if (!matchResponse.ok) {
-    const message = match.error || "Не удалось посчитать";
-    analysis.textContent = message;
-    logLine(`${message}. Прошло ${elapsed} с.`);
-    return;
-  }
+  const match = report.match;
+  if (agent) logLine(indicator.textContent);
   dock(match.links || [], match.lane || 0);
   paintStatus(nodes.length);
   logLine(`Сопоставление: связей ${(match.links || []).length}. Прошло ${elapsed} с.`);
-  if (!reportResponse.ok) {
-    const message = report.error || "Не удалось сверить";
-    analysis.textContent = message;
-    logLine(`${message}.`);
-    return;
-  }
   if (!checksOn.size) {
     idleCheck("Отметьте проверку.");
     analysis.textContent = `Связей ${report.links || 0}. Отметьте проверку.`;
@@ -1069,7 +1096,7 @@ function ringMark() {
   return ring;
 }
 
-async function readEvents(response) {
+async function readEvents(response, signal, onInference) {
   const type = response.headers.get("content-type") || "";
   if (!type.includes("ndjson")) return response.json().catch(() => ({}));
   const reader = response.body.getReader();
@@ -1078,6 +1105,7 @@ async function readEvents(response) {
   let result = null;
   while (true) {
     const step = await reader.read();
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
     if (step.done) break;
     pending += decoder.decode(step.value, { stream: true });
     let cut = pending.indexOf("\n");
@@ -1086,6 +1114,7 @@ async function readEvents(response) {
       pending = pending.slice(cut + 1);
       if (line) {
         const event = JSON.parse(line);
+        if (event.inference) onInference(event.inference);
         if (event.error) {
           const failure = new Error(event.error);
           failure.board = true;
@@ -1363,13 +1392,20 @@ function renderAgents() {
     radio.name = "agent-on";
     radio.checked = item.on;
     const pickName = document.createElement("span");
-    pickName.textContent = "Рабочий";
+    pickName.textContent = "Использовать в AI Agent";
     pick.append(radio, pickName);
     const url = document.createElement("input");
     url.type = "url";
     url.value = item.url;
     url.placeholder = "https://openrouter.ai/api/v1";
     url.autocomplete = "off";
+    const provider = document.createElement("select");
+    provider.add(new Option("Свой сервер", ""));
+    provider.add(new Option("OpenAI", "https://api.openai.com/v1"));
+    provider.add(new Option("OpenRouter", "https://openrouter.ai/api/v1"));
+    provider.value = url.value.replace(/\/+$/, "");
+    if (provider.selectedIndex < 0) provider.selectedIndex = 0;
+    url.readOnly = !!provider.value;
     const token = document.createElement("input");
     token.type = "password";
     token.value = item.token;
@@ -1379,6 +1415,14 @@ function renderAgents() {
     model.value = item.model;
     model.placeholder = "qwen/qwen-2.5-7b-instruct";
     model.autocomplete = "off";
+    const load = document.createElement("button");
+    load.type = "button";
+    load.textContent = "Загрузить модели";
+    const status = document.createElement("small");
+    status.setAttribute("role", "status");
+    const choices = document.createElement("select");
+    choices.setAttribute("aria-label", "Выбор модели");
+    choices.hidden = true;
     const end = document.createElement("div");
     end.className = "row-end";
     const remove = document.createElement("button");
@@ -1387,9 +1431,11 @@ function renderAgents() {
     end.append(remove);
     card.append(
       pick,
+      field("Провайдер", provider),
       field("Базовый адрес", url),
-      field("Ключ API", token),
-      field("Модель", model),
+      field("API-токен", token),
+      load, status, choices,
+      field("ID модели (можно ввести вручную)", model),
       end,
     );
     const save = () => {
@@ -1398,9 +1444,65 @@ function renderAgents() {
         : row);
       writeAgents(next);
     };
-    url.addEventListener("input", save);
-    token.addEventListener("input", save);
-    model.addEventListener("input", save);
+    let revision = 0;
+    function resetList() {
+      revision++;
+      choices.hidden = true;
+      status.textContent = "";
+      load.disabled = false;
+      save();
+    }
+    provider.addEventListener("change", () => {
+      url.value = provider.value;
+      url.readOnly = !!provider.value;
+      token.value = model.value = "";
+      resetList();
+    });
+    url.addEventListener("input", () => {
+      token.value = model.value = "";
+      resetList();
+    });
+    token.addEventListener("input", resetList);
+    model.addEventListener("input", () => {
+      choices.value = model.value;
+      save();
+    });
+    choices.addEventListener("change", () => {
+      model.value = choices.value;
+      save();
+    });
+    load.addEventListener("click", async () => {
+      const current = ++revision;
+      load.disabled = true;
+      choices.hidden = true;
+      status.textContent = "Загружаю список…";
+      try {
+        const response = await fetch("/api/agent/models", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agent: { url: url.value, token: token.value } }),
+        });
+        const result = await response.json();
+        if (revision !== current || !card.isConnected) return;
+        if (!response.ok) {
+          status.textContent = result.error;
+          return;
+        }
+        const ids = result.models;
+        choices.replaceChildren(new Option("Выберите модель", ""), ...ids.map(id => new Option(id, id)));
+        choices.hidden = !ids.length;
+        status.textContent = ids.length ? "Выберите модель с поддержкой Chat Completions." : "Список пуст. Введите ID вручную.";
+        if (ids.length === 1 && !model.value.trim()) {
+          model.value = ids[0];
+          save();
+        }
+        choices.value = ids.includes(model.value) ? model.value : "";
+      } catch {
+        if (revision === current) status.textContent = "Не удалось загрузить список. Введите ID вручную.";
+      } finally {
+        if (revision === current) load.disabled = false;
+      }
+    });
     radio.addEventListener("change", () => {
       if (!radio.checked) return;
       writeAgents(readAgents().map((row) => ({ ...row, on: row.id === item.id })));

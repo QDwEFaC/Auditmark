@@ -448,6 +448,14 @@
       font-size: 13px;
       font-weight: 600;
     }
+    #agent-status {
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 8px;
+      background: var(--card);
+      border-left: 3px solid var(--soft);
+      overflow-wrap: anywhere;
+    }
     #algorithms {
       display: flex;
       flex-direction: column;
@@ -649,7 +657,7 @@
       gap: 8px;
       color: var(--ink);
     }
-    #settings input {
+    #settings input:not([type="radio"]), #settings select {
       width: 100%;
       box-sizing: border-box;
       font: inherit;
@@ -679,6 +687,7 @@
       <button id="add" type="button">Добавить PDF</button>
       <input id="picker" type="file" accept="application/pdf,.pdf" hidden>
       <button id="drop" type="button" disabled>Убрать</button>
+      <button id="change-side" type="button" disabled>Сменить сторону</button>
       <ul id="files"></ul>
       <p id="status">Добавьте PDF. Связей между документами нет.</p>
     </div>
@@ -747,6 +756,7 @@
   <aside id="tools">
     <section class="half" id="match-pane">
       <h2>Сопоставление</h2>
+      <div id="agent-status">AI Agent выключен</div>
       <div class="blend">
         <button id="blend-equal" type="button" title="1 делится поровну между всеми функциями">=</button>
         <button id="blend-descend" type="button" class="on" title="Нисходящий ряд">е</button>
@@ -775,7 +785,8 @@
           <button type="button" class="on" data-settings="agents">Агенты</button>
         </nav>
         <section class="settings-pane" data-settings="agents">
-          <button id="agent-add" type="button">Добавить</button>
+          <p>Выберите рабочую модель и включите AI Agent в сопоставлении. Он отправляет фрагменты документов провайдеру. Токен сохраняется в этом браузере.</p>
+          <button id="agent-add" type="button">Добавить подключение</button>
           <div id="agent-list"></div>
         </section>
       </div>
