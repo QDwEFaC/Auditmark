@@ -9,7 +9,11 @@ dependencies = [
     "pdfplumber>=0.11.11",
     "pypdf[image]>=7.3.1",
     "python-multipart>=0.0.34",
-    "sentence-transformers>=6.3.0",
+    "sentence-transformers==4.1.0",
+    "transformers==4.52.4",
+    "tokenizers==0.21.4",
+    "sentencepiece==0.2.3",
+    "jinja2==3.1.6",
     "uvicorn>=0.56.0",
 ]
 
