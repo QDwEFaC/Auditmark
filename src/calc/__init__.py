@@ -52,21 +52,22 @@ def _check_document(items: list[WorkItem], tolerance: Decimal, confidence: float
                 "Проверить повторные позиции.",
             ))
 
-    # Неполная сумма не доказывает ошибку в итоге
+    # Итоги разных таблиц и вложений нельзя сверять со всеми строками документа
+    totals = [item for item in items if item["is_total"]]
+    if len(totals) != 1 or totals[0]["cost"] is None:
+        return findings
     if not rows or any(item["cost"] is None for item in rows):
         return findings
+    total = totals[0]
     expected = sum((_number(item["cost"]) for item in rows), Decimal(0))
-    for total in items:
-        if not total["is_total"] or total["cost"] is None:
-            continue
-        actual = _number(total["cost"])
-        if abs(expected - actual) > tolerance:
-            findings.append(_finding(
-                FindingType.TOTAL_MISMATCH, [total, *rows], confidence,
-                f"Сумма позиций: {_text(expected)} руб., указанный итог: {_text(actual)} руб.",
-                "Пересчитать итог по строкам документа.",
-                _text(expected), _text(actual),
-            ))
+    actual = _number(total["cost"])
+    if abs(expected - actual) > tolerance:
+        findings.append(_finding(
+            FindingType.TOTAL_MISMATCH, [total, *rows], confidence,
+            f"Сумма позиций: {_text(expected)} руб., указанный итог: {_text(actual)} руб.",
+            "Пересчитать итог по строкам документа.",
+            _text(expected), _text(actual),
+        ))
     return findings
 
 
