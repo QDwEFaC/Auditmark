@@ -1,6 +1,7 @@
 """Сопоставление текстов через FRIDA (ai-forever/FRIDA)."""
 
 from experiments.morphism.plugins import still_listening
+import threading
 
 id = "frida"
 name = "FRIDA"
@@ -10,22 +11,30 @@ _MODEL = "ai-forever/FRIDA"
 _PREFIX = "paraphrase: "
 _encoder = None
 _cache: dict[str, object] = {}
+_load_lock = threading.Lock()
 
 
 def _model():
     global _encoder
     if _encoder is None:
-        import os
-        os.environ.setdefault("OMP_NUM_THREADS", "1")
-        os.environ.setdefault("MKL_NUM_THREADS", "1")
-        os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
-        try:
-            from sentence_transformers import SentenceTransformer
-        except ImportError as exc:
-            raise ValueError(
-                "FRIDA не установлена. Запуск: uv run --with sentence-transformers ..."
-            ) from exc
-        _encoder = SentenceTransformer(_MODEL, device="cpu")
+        with _load_lock:
+            if _encoder is None:  # double-checked locking
+                import os
+                os.environ.setdefault("OMP_NUM_THREADS", "1")
+                os.environ.setdefault("MKL_NUM_THREADS", "1")
+                os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+                try:
+                    from sentence_transformers import SentenceTransformer
+                except ImportError as exc:
+                    raise ValueError(
+                        "FRIDA не установлена. Запуск: uv run --with sentence-transformers ..."
+                    ) from exc
+                _encoder = SentenceTransformer(
+                    _MODEL,
+                    device="cpu",
+                    local_files_only=True,
+                    model_kwargs={"low_cpu_mem_usage": False},
+                )
     return _encoder
 
 
