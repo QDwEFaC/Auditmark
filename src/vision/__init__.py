@@ -10,12 +10,13 @@
 Выход: list[Finding], и только тип image_duplicate из VISION_FINDING_TYPES.
 """
 import json
+import logging
 from itertools import combinations
 from pathlib import Path
 
 from PIL import Image, ImageChops
 from pypdf import PdfReader
-from pypdf.errors import PdfReadError
+from pypdf.errors import LimitReachedError, PdfReadError
 
 from contracts import Finding, FindingType, Package, Severity
 
@@ -30,15 +31,17 @@ def _images_from_document(document: dict):
             reader = PdfReader(path)
 
             for page_number, page in enumerate(reader.pages, start=1):
-                for image_index, image_file in enumerate(page.images, start=1):
-                    extracted_images.append(
-                        (
-                            document["document_id"],
-                            page_number,
-                            image_index,
-                            image_file.image.convert("RGB"),
+                images = page.images
+                for index in range(len(images)):
+                    try:
+                        image = images[index].image.convert("RGB")
+                    except (LimitReachedError, Image.DecompressionBombError):
+                        logging.getLogger(__name__).warning(
+                            "Пропущено слишком большое изображение %s, стр. %d, номер %d",
+                            path.name, page_number, index + 1,
                         )
-                    )
+                        continue
+                    extracted_images.append((document["document_id"], page_number, index + 1, image))
         except PdfReadError:
             return
 
