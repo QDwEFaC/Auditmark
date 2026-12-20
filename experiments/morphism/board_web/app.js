@@ -1265,6 +1265,17 @@ async function loadFilters() {
   if (!response.ok || !(data.filters || []).length) return false;
   box.replaceChildren();
   filtersOn = new Set();
+  const allLabel = document.createElement("label");
+  allLabel.className = "tick all";
+  allLabel.title = "Отметить или снять все фильтры";
+  const allInput = document.createElement("input");
+  allInput.type = "checkbox";
+  allInput.id = "filters-all";
+  const allName = document.createElement("span");
+  allName.textContent = "all";
+  allLabel.append(allInput, allName);
+  box.append(allLabel);
+  const inputs = [];
   for (const item of data.filters || []) {
     if (item.on) filtersOn.add(item.id);
     const label = document.createElement("label");
@@ -1273,16 +1284,35 @@ async function loadFilters() {
     const input = document.createElement("input");
     input.type = "checkbox";
     input.checked = Boolean(item.on);
+    input.dataset.id = item.id;
     const name = document.createElement("span");
     name.textContent = item.name;
     label.append(input, name);
+    inputs.push(input);
     input.addEventListener("change", () => {
       if (input.checked) filtersOn.add(item.id);
       else filtersOn.delete(item.id);
+      syncAll();
       reload();
     });
     box.append(label);
   }
+  function syncAll() {
+    const marked = inputs.filter((input) => input.checked).length;
+    allInput.checked = marked === inputs.length && marked > 0;
+    allInput.indeterminate = marked > 0 && marked < inputs.length;
+  }
+  allInput.addEventListener("change", () => {
+    const on = allInput.checked;
+    allInput.indeterminate = false;
+    filtersOn = new Set();
+    for (const input of inputs) {
+      input.checked = on;
+      if (on) filtersOn.add(input.dataset.id);
+    }
+    reload();
+  });
+  syncAll();
   return true;
 }
 

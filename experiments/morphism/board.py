@@ -98,9 +98,27 @@ _ORDER = {
 }
 
 
-def _anchor(name: str) -> bool:
+def _anchor(name: str, root: Block | None = None) -> bool:
     folded = name.casefold().replace("ё", "е")
-    return "договор" in folded or "дополнен" in folded
+    if re.search(r"отч[её]т|акт(?:\s|[_-]|$)|упд|сч[её]т(?:\s|[-№]|$)|табел|финанс", folded):
+        return False
+    named_source = any(
+        mark in folded
+        for mark in ("договор", "дополн", "техническ", "задан", "спецификац", "калькуляц")
+    )
+    if named_source or root is None:
+        return named_source
+    # Сторона файла определяется первым титулом, как и роль в фильтре need.
+    # Поздний приложенный акт/счет не должен менять сторону всего PDF.
+    for block in root.children:
+        if block.kind != "part":
+            continue
+        heading = f"{block.name} {block.body}".casefold().replace("ё", "е")
+        if re.search(r"отч[её]т|акт сдачи|акт выполн|упд|сч[её]т(?:-фактур| на оплату)|табел|финанс", heading):
+            return False
+        if any(mark in heading for mark in ("договор", "дополн", "техническ", "задан", "спецификац", "калькуляц")):
+            return True
+    return False
 
 
 def _forest(
@@ -115,7 +133,7 @@ def _forest(
     marked = assign([(doc.name, doc.root) for doc in docs])
     roots = [doc.root for doc in docs]
     if filters is not None:
-        keep = kept(marked, [(_anchor(doc.name), doc.root) for doc in docs], resolve(filters))
+        keep = kept(marked, [(_anchor(doc.name, doc.root), doc.root) for doc in docs], resolve(filters))
     elif points:
         keep = shown_ids(marked, roots)
     else:
@@ -182,7 +200,7 @@ def _forest(
         walk(doc.root, None, 0, ())
         if not local:
             continue
-        side = "left" if _anchor(doc.name) else "right"
+        side = "left" if _anchor(doc.name, doc.root) else "right"
         depth_hat = _DEPTH[side]
         order_hat = _ORDER[side]
         low = min(raw for _node, raw in local)

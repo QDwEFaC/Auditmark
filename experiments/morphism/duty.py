@@ -38,7 +38,7 @@ SKIP_CELL = Duty("skip", "cell", "Не сверяется: ячейка внут
 
 def _anchor(name: str) -> bool:
     folded = name.casefold().replace("ё", "е")
-    return "договор" in folded or "дополнен" in folded
+    return "договор" in folded or "дополн" in folded
 
 
 def _stems(text: str) -> set[str]:

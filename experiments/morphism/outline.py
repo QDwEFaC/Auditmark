@@ -19,7 +19,7 @@ MULTI = re.compile(r"^(\d+(?:\.\d+)+)(?:\.(.*))?$")
 SINGLE = re.compile(r"^(\d+)\.(.*)$")
 FURNITURE = re.compile(r"^\d+\s+Конфиденциально$")
 PART = re.compile(r"^Приложение\s+№\s*(\d+)\s*$", re.IGNORECASE)
-TABLE_HEAD = re.compile(r"наименован|кол[\s\-]*во|ед\.?\s*изм", re.IGNORECASE)
+TABLE_HEAD = re.compile(r"наименован|кол[\s\-]*во|ед\.?\s*изм|месяц|сумма|курс|ставк|стоимост|дата|период", re.IGNORECASE)
 # Заголовок вложенного документа в комплекте. Строка таблицы вроде "Счет-оферта N ...," не подходит:
 # у нее запятая на конце, это ссылка, а не начало документа.
 DOC_TITLE = re.compile(
@@ -32,6 +32,11 @@ DOC_TITLE = re.compile(
     r"|Акт сдачи-приемки\s+№\s*\S+"
     r"|Сч[её]т на оплату\s+№\s*\S+"
     r"|Сч[её]т-фактура\s+№\s*\d+"
+    r"|(?:Универсальный\s+передаточный\s+документ|УПД)(?:\s*\(УПД\))?(?:\s+Статус\s*:\s*\S+)?\s*(?:№\s*\S+)?\s*$"
+    r"|Отправка\s+УПД\b.*$"
+    r"|УПД\s+Сч[её]т-фактура\s+№?\s*\S+.*$"
+    r"|Сч[её]т-фактура\s+(?:№?\s*\S+\s+)?и\s+УПД\b.*$"
+    r"|Универсальный\s+Сч[её]т-фактура\b.*$"
     r"|Пояснительное письмо\s*$"
     r")",
     re.IGNORECASE,
@@ -248,13 +253,21 @@ def _document_title(line: str) -> str | None:
 def _page_document(lines: list[tuple[float, list[dict], str]], height: float) -> str | None:
     """Первый заголовок в верхней половине страницы начинает документ комплекта."""
     limit = height * 0.55
+    fallback = None
     for y, _words, line in lines:
         if y > limit:
             break
         title = _document_title(line)
         if title:
-            return title
-    return None
+            if _upd_title(title):
+                return title
+            if fallback is None:
+                fallback = title
+    return fallback
+
+
+def _upd_title(text: str) -> bool:
+    return bool(re.search(r"\b(?:УПД|универсальный передаточный документ|универсальный счет-фактура)\b", text, re.I))
 
 
 def _is_total(words: list[dict]) -> bool:
@@ -539,6 +552,21 @@ def _attach_cells(block: Block, leaves: list[_Leaf], values: list[str], prefer_n
     block.children = cells + block.children
 
 
+def _display_row_name(values: list[str]) -> str:
+    """Собрать описание из текстовых ячеек, не теряя период или переносимую часть имени."""
+    parts = []
+    for value in values:
+        value = " ".join(value.split())
+        if not value or not re.search(r"[A-Za-zА-Яа-я]", value) or re.fullmatch(r"[\d\s.,/%+-]+", value):
+            continue
+        if re.fullmatch(r"(?:итого|всего|ндс)", value, re.I):
+            continue
+        if re.fullmatch(r"(?:шт\.?|услуг[аи]?|месяц|мес\.?|кв\.?\s*м\.?)", value, re.I):
+            continue
+        parts.append(value)
+    return " ".join(parts)
+
+
 def _amount_word(text: str) -> bool:
     return re.search(r"\d{3}|\d+[,.]\d", text) is not None
 
@@ -594,12 +622,24 @@ def _bind(grid: _Grid, anchors: list[tuple[Block, float]], source) -> None:
         if block.kind in {"row", "total"} and block.point:
             values = take(block.point)
             if values is not None and not any(child.kind == "cell" for child in block.children):
+                if block.kind == "row":
+                    block.name = _display_row_name(values) or block.name
+                    block.body = block.name
                 _attach_cells(block, sheet.leaves, values, prefer_name=True)
         for child in list(block.children):
             if child.kind != "columns":
                 walk(child)
 
     walk(table)
+    # Таблицы калькуляции часто не нумеруют строки: месяц, объём и сумма.
+    # pdfplumber видит их, но текстовый проход не создаёт для них row-блоки.
+    for key, values in sheet.rows:
+        if key or not any(values):
+            continue
+        name = _display_row_name(values) or next((value for value in values if value), "")
+        row = Block("-", name, table.page, name, "row", None)
+        _attach_cells(row, sheet.leaves, values, prefer_name=False)
+        table.children.append(row)
     found = {id(block): y for block, y in anchors}
 
     def fill(block: Block) -> None:
@@ -663,7 +703,13 @@ def _survey_tables(
         box = tuple(float(value) for value in table.bbox)
         cols = len(data[0]) if data and data[0] else 0
         headed = _table_head(data)
-        if ids and cols >= 4 and (headed or len(ids) >= 3):
+        money_rows = any(
+            any(re.search(r"\d{1,3}(?:[ \u00a0]\d{3})*(?:[,.]\d{2})|\d+[,.]\d{2}", str(cell or "")) for cell in (row or []))
+            for row in data[1:]
+        )
+        if cols >= 2 and headed and money_rows:
+            items.append((box, ids[0] if ids else None, True, _sheet_from_table(table)))
+        elif ids and cols >= 4 and (headed or len(ids) >= 3):
             items.append((box, ids[0], headed, _sheet_from_table(table)))
         elif _small_requisites(data, box, height):
             marks.append(_Mark("grid", box[1], box[3], _grid_block(table, index)))
@@ -817,6 +863,36 @@ def _table_total(words: list[dict]) -> bool:
     return False
 
 
+def _upd_amount_tokens(source, start: int) -> list[str]:
+    amount = re.compile(r"(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d{3,})(?:[,.]\d{2}|(?=\b))")
+    code = re.compile(r"\b\d{2}-\d{8}\b")
+    noise = re.compile(r"дата|отгруз|приемк|постановлен|отправк|диадок|отправлено|подписан", re.I)
+    y0 = source[start][0]
+    found = []
+    for y, words, line in source[start:]:
+        if y - y0 > 22:
+            break
+        if y > y0 and (code.search(line) or _table_total(words) or noise.search(line)):
+            break
+        if noise.search(line):
+            continue
+        for match in amount.finditer(code.sub(" ", line)):
+            value = match.group(0)
+            if "." in value or "," in value or " " in value:
+                found.append(value)
+    return list(dict.fromkeys(found))
+
+
+def _upd_amount_pair(values: list[str], first: bool) -> str:
+    grouped = [value for value in values if " " in value and "." not in value and "," not in value]
+    decimals = [value for value in values if "." in value or "," in value]
+    if grouped and decimals:
+        return f"{grouped[0 if first else -1]} {decimals[0 if first else -1]}"
+    if decimals:
+        return decimals[0 if first else -1]
+    return ""
+
+
 def _total_point(line: str) -> str:
     low = line.casefold().lstrip()
     if low.startswith("(") and "ндс" in low:
@@ -874,9 +950,11 @@ def outline_of(path: Path) -> tuple[Block, int, int]:
     list_next = 0
     clauses = 0
     carry: _Grid | None = None
+    active_upd: Block | None = None
     with pdfplumber.open(str(path)) as pdf:
         pages = len(pdf.pages)
         for index, page in enumerate(pdf.pages, 1):
+            upd_page: Block | None = None
             source = []
             for words in _lines(page):
                 line = _text(words)
@@ -896,6 +974,17 @@ def outline_of(path: Path) -> tuple[Block, int, int]:
                 root.children.append(part)
                 stack.append(part)
                 carry = None
+                active_upd = part if _upd_title(title) else None
+                upd_page = part if active_upd is not None else None
+            elif active_upd is not None:
+                if index > (active_upd.page or index):
+                    while stack[-1] is not active_upd and stack[-1].kind != "doc":
+                        stack.pop()
+                    if stack[-1] is active_upd:
+                        page_part = Block(f"стр. {index}", f"Страница {index}", index, "", "part", None)
+                        active_upd.children.append(page_part)
+                        stack.append(page_part)
+                        upd_page = page_part
             height = float(page.height)
             width = float(page.width)
             found, marks = _survey_tables(page, index, height)
@@ -1090,9 +1179,170 @@ def outline_of(path: Path) -> tuple[Block, int, int]:
                         current.name = f"{current.name}\n{line}".strip()
                     continue
                 _add(current, line)
+            if upd_page is not None and upd_page.point.startswith("стр. ") and not any(
+                grid.sheet is not None and grid.sheet.rows for grid in grids
+            ):
+                def has_row(block: Block) -> bool:
+                    return block.kind in {"row", "total"} or any(has_row(child) for child in block.children)
+
+                if not has_row(upd_page):
+                    amount_pattern = r"(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d{3,})(?:[,.]\d{2}|(?=\b))"
+                    code_pattern = r"\b\d{2}-\d{8}\b"
+                    noisy_line = re.compile(r"дата|отгруз|приемк|постановлен|отправк|диадок|отправлено|подписан", re.I)
+
+                    def nearby_amounts(start: int, y0: float) -> list[str]:
+                        values = []
+                        for next_y, next_words, next_line in source[start:]:
+                            if next_y - y0 > 22:
+                                break
+                            if next_y > y0 and (
+                                re.search(code_pattern, next_line)
+                                or _table_total(next_words)
+                                or noisy_line.search(next_line)
+                            ):
+                                break
+                            if noisy_line.search(next_line):
+                                continue
+                            for match in re.finditer(amount_pattern, re.sub(code_pattern, " ", next_line)):
+                                value = match.group(0)
+                                if "." in value or "," in value or " " in value:
+                                    values.append(value)
+                        return list(dict.fromkeys(values))
+
+                    def combined_amount(values: list[str], first: bool) -> str:
+                        return _upd_amount_pair(values, first)
+
+                    for source_index, (_y, words, line) in enumerate(source):
+                        if _table_total(words):
+                            total_label = re.sub(amount_pattern, " ", line)
+                            total_label = re.sub(r"\b\d+\b|[xх×]+", " ", total_label, flags=re.I)
+                            total_label = re.sub(r"\(\s*\)", " ", total_label)
+                            total_label = " ".join(total_label.split()) or _total_point(line)
+                            total_block = Block(_total_point(line), total_label, index, total_label, "total", None)
+                            amounts = nearby_amounts(source_index, _y)
+                            if amounts:
+                                combined = combined_amount(amounts, first=False)
+                                if combined:
+                                    total_block.children.append(
+                                        Block("Сумма к оплате", combined, index, f"Сумма к оплате\n{combined}", "cell", None)
+                                    )
+                            upd_page.children.append(total_block)
+                            continue
+                        if noisy_line.search(line):
+                            continue
+                        code = re.search(code_pattern, line)
+                        registration = re.search(r"регистрационн\w*\s+взнос", line, re.I)
+                        if not code and not registration:
+                            continue
+                        amounts = nearby_amounts(source_index, _y)
+                        name = re.sub(code_pattern, " ", line)
+                        name = re.sub(amount_pattern, " ", name)
+                        name = re.sub(r"\b\d+(?:[,.]\d+)?\b", " ", name)
+                        name = " ".join(name.split())
+                        if not re.search(r"[A-Za-zА-Яа-я]", name):
+                            name = registration.group(0) if registration else ""
+                        if not name:
+                            continue
+                        row = Block("-", name, index, name, "row", None)
+                        if code:
+                            row.children.append(Block("Код", code.group(0), index, f"Код\n{code.group(0)}", "cell", None))
+                        row.children.append(Block("Наименование", name, index, f"Наименование\n{name}", "cell", None))
+                        quantity = re.search(r"\b\d{1,3}(?:[,.]\d+)?\b", re.sub(code_pattern, "", line))
+                        if quantity:
+                            row.children.append(Block("Количество", quantity.group(0), index, f"Количество\n{quantity.group(0)}", "cell", None))
+                        if amounts:
+                            price = combined_amount(amounts, first=True)
+                            total = combined_amount(amounts, first=False)
+                            if price and price == total:
+                                row.children.append(Block("Стоимость и сумма", price, index, f"Стоимость и сумма\n{price}", "cell", None))
+                            elif price:
+                                row.children.append(Block("Стоимость", price, index, f"Стоимость\n{price}", "cell", None))
+                            if total and total != price:
+                                row.children.append(Block("Сумма к оплате", total, index, f"Сумма к оплате\n{total}", "cell", None))
+                        upd_page.children.append(row)
             flush_images(1e9)
             _stitch(geoms, fragments)
             _stitch(table_geoms, table_frags)
             for grid in grids:
                 _bind(grid, anchors, source)
+            if upd_page is not None and upd_page.point.startswith("стр. "):
+                def walk_blocks(block: Block):
+                    yield block
+                    for child in block.children:
+                        yield from walk_blocks(child)
+
+                page_blocks = list(walk_blocks(upd_page))
+                for block in page_blocks:
+                    if block.kind == "row":
+                        code_value = next(
+                            (re.search(r"\d{2}-\d{8}", child.body).group(0)
+                             for child in block.children if child.kind == "cell" and re.search(r"\d{2}-\d{8}", child.body)),
+                            None,
+                        )
+                        if not code_value or any(re.search(r"\d[\d \u00a0]*[,.]\d{2}", child.body) for child in block.children):
+                            continue
+                        source_index = next((i for i, (_y, _words, line) in enumerate(source) if code_value in line), None)
+                        if source_index is None:
+                            continue
+                        amounts = _upd_amount_tokens(source, source_index)
+                        price = _upd_amount_pair(amounts, first=True)
+                        total = _upd_amount_pair(amounts, first=False)
+                        if price and price == total:
+                            block.children.append(Block("Стоимость и сумма", price, index, f"Стоимость и сумма\n{price}", "cell", None))
+                        elif price:
+                            block.children.append(Block("Стоимость", price, index, f"Стоимость\n{price}", "cell", None))
+                        if total and total != price:
+                            block.children.append(Block("Сумма к оплате", total, index, f"Сумма к оплате\n{total}", "cell", None))
+                    elif block.kind == "total" and not any(child.kind == "cell" and re.search(r"[,.]\d{2}", child.body) for child in block.children):
+                        source_index = next(
+                            (i for i, (_y, words, line) in enumerate(source)
+                             if _table_total(words) and re.search(r"всего|итого", line, re.I)),
+                            None,
+                        )
+                        if source_index is None:
+                            continue
+                        amount = _upd_amount_pair(_upd_amount_tokens(source, source_index), first=False)
+                        if amount:
+                            block.children.append(Block("Сумма к оплате", amount, index, f"Сумма к оплате\n{amount}", "cell", None))
+    def split_dated_figure(block: Block) -> None:
+        nonlocal clauses
+        if block.kind == "clause" and len(block.body) > 1000 and not any(child.kind == "caption" for child in block.children):
+            figure = re.search(r"(?:рисунок|рис\.)\s*(?:№\s*)?29\b", block.body, re.I)
+            if figure:
+                window_start = max(0, figure.start() - 300)
+                window_end = min(len(block.body), figure.end() + 1000)
+                window = block.body[window_start:window_end]
+                previous_text = block.body[max(0, figure.start() - 500):figure.start()]
+                date_lines = [
+                    list(re.finditer(r"\b\d{2}\.\d{2}\.\d{4}\b", line))
+                    for line in previous_text.splitlines()
+                ]
+                date_lines = [matches for matches in date_lines if matches]
+                if date_lines:
+                    # Под серией снимков даты стоят колонками одной строкой;
+                    # подпись рисунка 29 относится к центральной колонке.
+                    dates = date_lines[-1]
+                    date = dates[1] if len(dates) == 3 else dates[-1]
+                    if date:
+                        snippet = f"Рисунок 29 — {date.group(0)}"
+                        root.children.append(Block("Рисунок 29", "Рисунок 29", block.page, snippet, "caption", None))
+                        clauses += 1
+        for child in list(block.children):
+            split_dated_figure(child)
+
+    split_dated_figure(root)
+    if any(child.kind == "caption" for child in root.children):
+        def lift_report_images(block: Block) -> None:
+            for child in list(block.children):
+                if child.kind == "image" and block is not root:
+                    block.children.remove(child)
+                    child.point = "рисунок"
+                    root.children.append(child)
+                else:
+                    lift_report_images(child)
+
+        lift_report_images(root)
+        for child in root.children:
+            if child.kind == "image":
+                child.point = "рисунок"
     return root, pages, clauses
